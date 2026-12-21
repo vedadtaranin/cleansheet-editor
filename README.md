@@ -4,13 +4,15 @@ Select a sentence, change its style, then turn the paragraph into a quote. The t
 
 **[Try the editable demo](https://cleansheet-toolbar.vercel.app/)** · [Installation](#installation) · [MIT](LICENSE)
 
-A standalone React component adapted from the CleanSheet editor for Tiptap 3. The demo starts with a selected heading. Hover over **H₁** to open the block menu or the multicolored **A** to change the selection. Use **Reset** to start over. Edits stay in the current page and disappear on reload.
+A standalone React component adapted from the CleanSheet editor for Tiptap 3. The demo starts with a selected phrase. Hover over the text style button to open the block menu or the multicolored **A** to change the selection. Use **Reset** to start over. Edits stay in the current page and disappear on reload.
 
 ## CleanSheet UI preview
 
-The [interactive journal](https://cleansheet-toolbar.vercel.app/) combines the toolbar with a live [table of contents](demo/Contents.tsx), a [cover editor](demo/Cover.tsx) and an [emoji and icon picker](demo/IconPicker.tsx). Edit any heading to update the outline. Select **Change cover** to try a print, a gradient or a local photo. Use the four-way arrow to pan and zoom. Click the mountain emoji to change the page icon.
+In the [interactive journal](https://cleansheet-toolbar.vercel.app/), hover over the [banner](demo/Cover.tsx) and choose **Choose image** to try a print, gradient or local photo. Use **Reposition** to drag and zoom. Click the mountain beside the title to explore emoji, skin tones and icons. Edit a heading to update the [table of contents](demo/Contents.tsx).
 
-These companion components live in the demo source. The published v0.2.1 package still exports the toolbar and editor extensions. Uploaded photos use temporary browser URLs and are never sent to a server.
+Hover over or click **+** on an empty line to open the [widget menu](demo/Widgets.tsx). Try the blank line below the first quote. Insert a callout, divider, code block or lightweight file manager. Drop files into it, download them or remove them. Files and cover photos stay in browser memory and disappear on reload. The emoji skin tone preference uses local storage.
+
+These companion components live in the demo source. The published v0.2.1 package still exports the toolbar and editor extensions.
 
 ## Installation
 

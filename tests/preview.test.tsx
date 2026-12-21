@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { cleanup, render, fireEvent, screen } from "@testing-library/react";
-import { IconPicker } from "../demo/IconPicker";
+import { Editor } from "@tiptap/core";
+import StarterKit from "@tiptap/starter-kit";
+import { insertWidget, widgetExtensions } from "../demo/Widgets";
 import { Cover } from "../demo/Cover";
 
 beforeEach(() => {
@@ -10,6 +12,16 @@ beforeEach(() => {
     class {
       observe() {}
       disconnect() {}
+    },
+  );
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+  vi.stubGlobal(
+    "Image",
+    class {
+      onload?: () => void;
+      set src(url: string) {
+        this.onload?.();
+      }
     },
   );
   HTMLDialogElement.prototype.showModal = function () {
@@ -26,46 +38,65 @@ afterEach(() => {
 });
 const button = (name: string) => screen.getByRole("button", { name });
 describe("journal demo", () => {
-  it("selects an icon and filters emoji by keyword", () => {
-    const choose = vi.fn();
-    render(<IconPicker choose={choose} close={() => {}} />);
-    fireEvent.click(button("Icons"));
+  it("switches between icons and emoji categories", () => {
+    render(<Cover />);
+    fireEvent.click(button("Change page icon"));
+    fireEvent.click(screen.getByText("Icons"));
     fireEvent.click(button("Compass"));
-    expect(choose).toHaveBeenCalledWith("Compass");
-    fireEvent.click(button("Emoji"));
-    fireEvent.change(screen.getByPlaceholderText("Search emoji"), {
-      target: { value: "camera" },
-    });
-    fireEvent.click(button("Camera"));
-    expect(choose).toHaveBeenLastCalledWith("📷");
+    expect(button("Change page icon").querySelector("svg")).toBeTruthy();
+    fireEvent.click(button("Change page icon"));
+    fireEvent.click(screen.getByText("Emojis"));
+    fireEvent.click(button("Animals"));
+    fireEvent.click(screen.getByText("🐱"));
+    expect(button("Change page icon").textContent).toContain("🐱");
   });
   it("discards tentative zoom and commits confirmed zoom", () => {
-    render(<Cover />);
-    fireEvent.click(button("Reposition cover"));
-    const zoom = screen.getByLabelText("Zoom");
-    fireEvent.change(zoom, { target: { value: "1.8" } });
+    const { container } = render(<Cover />);
+    const zoom = () =>
+      container.querySelector<HTMLElement>("[data-banner]")?.style
+        .backgroundSize;
+    fireEvent.click(button("Reposition"));
+    fireEvent.click(button("Zoom in"));
+    expect(zoom()).toBe("124%");
     fireEvent.click(button("Cancel"));
-    fireEvent.click(button("Reposition cover"));
-    expect(screen.getByLabelText<HTMLInputElement>("Zoom").value).toBe("1.12");
-    fireEvent.change(screen.getByLabelText("Zoom"), {
-      target: { value: "1.8" },
-    });
-    fireEvent.click(button("Done"));
-    fireEvent.click(button("Reposition cover"));
-    expect(screen.getByLabelText<HTMLInputElement>("Zoom").value).toBe("1.8");
+    expect(zoom()).toBe("120%");
+    fireEvent.click(button("Reposition"));
+    fireEvent.click(button("Zoom out"));
+    fireEvent.click(button("Save position"));
+    expect(zoom()).toBe("116%");
   });
-  it("refuses unsupported files before creating a local URL", () => {
-    const create = vi.fn();
-    URL.createObjectURL = create;
-    render(<Cover />);
-    fireEvent.click(button("Change cover"));
-    fireEvent.click(button("Upload"));
-    fireEvent.change(screen.getByLabelText(/Drop a photo/), {
+  it("rejects non-images before reading", async () => {
+    const read = vi.spyOn(FileReader.prototype, "readAsDataURL");
+    const { container } = render(<Cover />);
+    fireEvent.click(button("Choose image"));
+    fireEvent.click(screen.getByText("Upload image"));
+    const input = container.querySelector("input")!;
+    fireEvent.change(input, {
       target: {
         files: [new File(["abc"], "test.txt", { type: "text/plain" })],
       },
     });
-    expect(screen.getByRole("alert").textContent).toMatch(/JPG/);
-    expect(create).not.toHaveBeenCalled();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(read).not.toHaveBeenCalled();
   });
+  it.each(["fileManager", "callout", "horizontalRule", "codeBlock"])(
+    "inserts %s only on a blank line and supports undo",
+    (type) => {
+      const editor = new Editor({
+        extensions: [StarterKit, ...widgetExtensions],
+        content: "<p>Text</p><p></p>",
+      });
+      try {
+        insertWidget(editor, 0, type);
+        expect(editor.state.doc.firstChild?.textContent).toBe("Text");
+        insertWidget(editor, 6, type);
+        expect(editor.state.doc.child(1).type.name).toBe(type);
+        expect(editor.state.doc.lastChild?.type.name).toBe("paragraph");
+        editor.commands.undo();
+        expect(editor.getHTML()).toBe("<p>Text</p><p></p>");
+      } finally {
+        editor.destroy();
+      }
+    },
+  );
 });

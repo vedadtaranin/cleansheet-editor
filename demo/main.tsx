@@ -1,3 +1,4 @@
+import { Widgets, widgetExtensions } from "./Widgets";
 import { useNotes } from "./Notes";
 import "katex/dist/katex.min.css";
 import { createRoot } from "react-dom/client";
@@ -22,11 +23,11 @@ import "./demo.css";
 import "./preview.css";
 
 const repo = "https://github.com/vedadtaranin/cleansheet-toolbar";
-const title = "Above the clouds";
-const content = `<h1>${title}</h1>
+
+const content = `
 <p>We left the cabin before sunrise. By the time we reached the ridge, the valley had disappeared under a blanket of clouds.</p>
 <blockquote><p>For a few minutes, the only sound was the bell of a cow we couldn’t see.</p></blockquote>
-<h2>The first climb</h2>
+<p></p><h2>The first climb</h2>
 <p>At five in the morning, my sister knocked on the bunk above hers. I was already awake, trying to work out how to get down the ladder without stepping on her hands.</p>
 <p>There was a pot of coffee on the stove and a paper bag by the door. Someone had written our names on it in blue pencil. Inside were two rolls, an apple and a little square of butter wrapped in foil.</p>
 <h3>A wrong turn</h3>
@@ -46,7 +47,8 @@ const content = `<h1>${title}</h1>
 <h2>The last frame</h2>
 <p>The last picture is of our boots outside the cabin. Mine are standing neatly side by side. Hers are lying where she kicked them off, one still tied.</p>
 <p>I sent Dad all three prints. The one of the boots is still on his fridge.</p>`;
-const range = { from: 1, to: title.length + 1 };
+const start = content.split("</p>")[0].split("<p>")[1].length + 4;
+const range = { from: start, to: start + "For a few minutes".length };
 function Demo() {
   const notes = useNotes();
   const [version, reset] = useState(0);
@@ -54,6 +56,7 @@ function Demo() {
     extensions: [
       StarterKit.configure({ link: { openOnClick: false } }),
       ...cleanSheetExtensions,
+      ...widgetExtensions,
     ],
     content,
     editorProps: {
@@ -83,61 +86,64 @@ function Demo() {
           <img src="/sheet.svg" alt="" width="34" />
           CleanSheet <span>UI</span>
         </div>
+        <section className="controls">
+          <div>
+            <MousePointer2 size={17} />
+            Select text or use + on an empty line
+          </div>
+          <nav aria-label="Editor controls">
+            <button
+              disabled={!state?.undo}
+              aria-label="Undo"
+              title="Undo"
+              onClick={() => editor?.chain().focus().undo().run()}
+            >
+              <Undo2 />
+            </button>
+            <button
+              disabled={!state?.redo}
+              aria-label="Redo"
+              title="Redo"
+              onClick={() => editor?.chain().focus().redo().run()}
+            >
+              <Redo2 />
+            </button>
+            <button
+              className="reset"
+              title="Reset example"
+              aria-label="Reset example"
+              onClick={() => {
+                if (editor) {
+                  notes.reset();
+                  reset((n) => n + 1);
+                  window.scrollTo(0, 0);
+                  editor
+                    .chain()
+                    .setContent(content)
+                    .setTextSelection(range)
+                    .run();
+                  editor.view.focus();
+                }
+              }}
+            >
+              <RotateCcw />
+              <span>Reset</span>
+            </button>
+          </nav>
+        </section>
         <a className="github" href={repo} target="_blank" rel="noreferrer">
           GitHub <ArrowUpRight size={16} />
         </a>
       </header>
+      <Cover key={version} editor={editor} />
       <main>
         <Contents key={version} editor={editor} />
         <div className="document">
-          <section className="controls">
-            <div>
-              <MousePointer2 size={17} />
-              Select text to try the toolbar
-            </div>
-            <nav aria-label="Editor controls">
-              <button
-                disabled={!state?.undo}
-                aria-label="Undo"
-                title="Undo"
-                onClick={() => editor?.chain().focus().undo().run()}
-              >
-                <Undo2 />
-              </button>
-              <button
-                disabled={!state?.redo}
-                aria-label="Redo"
-                title="Redo"
-                onClick={() => editor?.chain().focus().redo().run()}
-              >
-                <Redo2 />
-              </button>
-              <button
-                className="reset"
-                title="Reset example"
-                aria-label="Reset example"
-                onClick={() => {
-                  if (editor) {
-                    notes.reset();
-                    reset((n) => n + 1);
-                    window.scrollTo(0, 0);
-                    editor
-                      .chain()
-                      .setContent(content)
-                      .setTextSelection(range)
-                      .run();
-                    editor.view.focus();
-                  }
-                }}
-              >
-                <RotateCcw />
-                <span>Reset</span>
-              </button>
-            </nav>
-          </section>
           <article data-cs-toolbar-bounds="">
-            <Cover key={version} />
-            <EditorContent editor={editor} />
+            <div className="writing">
+              <EditorContent editor={editor} />
+              {editor && <Widgets editor={editor} />}
+            </div>
             <CleanSheetToolbar editor={editor} {...notes.buttons} />
             {notes.notes}
           </article>

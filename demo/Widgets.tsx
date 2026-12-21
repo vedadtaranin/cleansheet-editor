@@ -4,96 +4,87 @@ import {
   NodeViewWrapper,
   type NodeViewProps,
 } from "@tiptap/react";
-import { useDropzone } from "react-dropzone";
-import { useLayoutEffect, useState, useRef } from "react";
 import {
-  Folder,
-  CodeXml,
-  Info,
-  Minus,
-  Upload,
-  Download,
-  X,
-} from "lucide-react";
+  useLayoutEffect,
+  useState,
+  useRef,
+  useCallback,
+  useId,
+  lazy,
+  Suspense,
+} from "react";
+import { Folder, CodeXml, Info, Minus } from "lucide-react";
+import type { FileManagerPersistedState } from "./FileManager/FileManager";
+import "./FileManager/style.css";
+const OriginalManager = lazy(() => import("./FileManager/FileManager"));
 
-function FileManager({ node, updateAttributes, deleteNode }: NodeViewProps) {
-  const files: File[] = node.attrs.files.filter(
-    (file: unknown) => file instanceof File,
-  );
-  const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
-    noClick: true,
-    noKeyboard: true,
-    onDrop: (added) => {
-      if (added.length) updateAttributes({ files: [...files, ...added] });
+function FileManager({
+  node,
+  editor,
+  getPos,
+  deleteNode,
+  selected,
+}: NodeViewProps) {
+  const id = useId();
+  const save = useCallback(
+    (state: FileManagerPersistedState) => {
+      const pos = getPos();
+      if (pos === undefined || editor.isDestroyed) return;
+      const current = editor.state.doc.nodeAt(pos);
+      if (current?.type.name !== "fileManager") return;
+      editor.view.dispatch(
+        editor.state.tr
+          .setNodeMarkup(pos, undefined, { state })
+          .setMeta("addToHistory", false),
+      );
     },
-  });
-  function download(file: File) {
-    const url = URL.createObjectURL(file);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = file.name;
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 30000);
-  }
+    [editor, getPos],
+  );
+  const duplicate = () => {
+    const pos = getPos();
+    if (pos !== undefined)
+      editor.commands.insertContentAt(pos + node.nodeSize, node.toJSON());
+  };
   return (
-    <NodeViewWrapper contentEditable={false}>
-      <div
-        {...getRootProps({
-          className: "files" + (isDragActive ? " over" : ""),
-        })}
-      >
-        <input {...getInputProps({ "aria-label": "Select files" })} />
-        <div className="file-row">
-          <Folder size={16} /> <strong>Files</strong>
-          <button onClick={open}>
-            <Upload size={14} />
-            Add files
-          </button>
-          <button aria-label="Remove file manager" onClick={() => deleteNode()}>
-            <X size={15} />
-          </button>
-        </div>
-        {!files.length && (
-          <div className="empty-files">
-            <span>📁</span>
-            {isDragActive
-              ? "Drop files here"
-              : "Drag files here or click Add files"}
-          </div>
-        )}
-        {files.map((file, i) => (
-          <div className="file-row" key={i}>
-            <strong>{file.name}</strong>
-            <span>{Math.ceil(file.size / 1024)} KB</span>
-            <button
-              aria-label={"Download " + file.name}
-              onClick={() => download(file)}
-            >
-              <Download size={15} />
-            </button>
-            <button
-              aria-label={"Remove " + file.name}
-              onClick={() =>
-                updateAttributes({
-                  files: files.filter((_, index) => index !== i),
-                })
-              }
-            >
-              <X size={15} />
-            </button>
-          </div>
-        ))}
-        <small>Only in this tab. Reloading clears all files.</small>
-      </div>
+    <NodeViewWrapper
+      contentEditable={false}
+      className="filemanager-node-wrapper"
+    >
+      <Suspense fallback={<div role="status">Opening files…</div>}>
+        <OriginalManager
+          id={id}
+          initialState={node.attrs.state}
+          selected={selected}
+          createLocalUrl={(file) => {
+            const url = URL.createObjectURL(file);
+            editor.storage.fileManager.urls.add(url);
+            return url;
+          }}
+          onStateChange={save}
+          onDeleteWidget={deleteNode}
+          onDuplicateWidget={duplicate}
+        />
+      </Suspense>
     </NodeViewWrapper>
   );
+}
+declare module "@tiptap/core" {
+  interface Storage {
+    fileManager: { urls: Set<string> };
+  }
 }
 export const widgetExtensions = [
   Node.create({
     name: "fileManager",
     group: "block",
     atom: true,
-    addAttributes: () => ({ files: { default: [], rendered: false } }),
+    draggable: true,
+    addStorage: () => ({ urls: new Set<string>() }),
+    onDestroy() {
+      for (const url of this.storage.urls) URL.revokeObjectURL(url);
+      this.storage.urls.clear();
+    },
+    addAttributes: () => ({ state: { default: null, rendered: false } }),
     renderHTML: () => ["div", { "data-files": "" }, "Files"],
     addNodeView: () => ReactNodeViewRenderer(FileManager),
   }),

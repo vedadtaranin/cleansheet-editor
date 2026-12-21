@@ -323,8 +323,7 @@ article {
 .insert-widget:has(.widget-list) {
   z-index: 20;
 }
-.insert-widget button,
-.files button {
+.insert-widget button {
   cursor: pointer;
   border: none;
   background: transparent;
@@ -344,8 +343,7 @@ article {
   border-radius: 8px;
 }
 .insert-widget button:hover,
-.insert-widget button[aria-expanded="true"],
-.files button:hover {
+.insert-widget button[aria-expanded="true"] {
   background: #0000000e;
 }
 .widget-list {
@@ -387,7 +385,6 @@ article {
   padding: 4px 7px;
   transition: background 0.15s;
 }
-.files,
 [data-callout] {
   padding: 14px;
   border: 1px solid #e6e6e6;
@@ -396,32 +393,6 @@ article {
     400 13px/1.5 "Inter Variable",
     sans-serif;
   color: #2c2f2e;
-}
-.files.over {
-  background: #eef6ff;
-}
-.file-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.file-row strong {
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.files small,
-.empty-files {
-  color: #626466;
-}
-.empty-files {
-  text-align: center;
-  padding: 24px 0;
-}
-.empty-files span {
-  display: block;
-  font-size: 44px;
 }
 [data-callout] {
   background: #fff7de;

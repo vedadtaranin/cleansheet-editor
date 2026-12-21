@@ -10,7 +10,7 @@ A standalone React component adapted from the CleanSheet editor for Tiptap 3. Th
 
 In the [interactive journal](https://cleansheet-toolbar.vercel.app/), hover over the [banner](demo/Cover.tsx) and choose **Choose image** to try a print, gradient or local photo. Use **Reposition** to drag and zoom. Click the mountain beside the title to explore emoji, skin tones and icons. Edit a heading to update the [table of contents](demo/Contents.tsx).
 
-Hover over or click **+** on an empty line to open the [widget menu](demo/Widgets.tsx). Try the blank line below the first quote. Insert a callout, divider, code block or lightweight file manager. Drop files into it, download them or remove them. Files and cover photos stay in browser memory and disappear on reload. The emoji skin tone preference uses local storage.
+Hover over or click **+** on an empty line to open the [widget menu](demo/Widgets.tsx). Try the blank line below the first quote. Insert a callout, divider, code block or the [CleanSheet file manager](demo/FileManager/FileManager.tsx). Create folders, drag files between them, apply colors and tags, switch between grid and list views or download folders as ZIP archives. Right-click a file or folder to rename it. Office files can be downloaded without sending them to an external viewer. Files and cover photos stay in browser memory and disappear on reload. The emoji skin tone preference uses local storage.
 
 These companion components live in the demo source. The published v0.2.1 package still exports the toolbar and editor extensions.
 
@@ -101,7 +101,7 @@ Use Node.js 24 and npm. Run `npm ci`, then `npm run dev` for the demo. Run `npm 
 
 Built by [Vedad Taranin](https://github.com/vedadtaranin), founder of [FamilyStories](https://familystories.love/), a private app for recording family memories in your relatives’ own voices.
 
-Released under the [MIT license](LICENSE). The demo uses [Inter](public/Inter-LICENSE.txt), [Source Serif 4](public/SourceSerif-LICENSE.txt), [Emoji Mart data](public/EmojiMart-LICENSE.txt), [Lucide](public/Lucide-LICENSE.txt) and [KaTeX](public/KaTeX-LICENSE.txt) under their respective licenses.
+Released under the [MIT license](LICENSE). The demo uses [Inter](public/Inter-LICENSE.txt), [Source Serif 4](public/SourceSerif-LICENSE.txt), [Emoji Mart data](public/EmojiMart-LICENSE.txt), [Lucide](public/Lucide-LICENSE.txt), [KaTeX](public/KaTeX-LICENSE.txt), [React Dropzone](public/Dropzone-LICENSE.txt), [JSZip](public/JSZip-LICENSE.txt) and [PDF.js](public/PDFjs-LICENSE.txt) under their respective licenses.
 
 The gallery includes eight [Open Access](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access) artworks from The Metropolitan Museum of Art, shared under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 

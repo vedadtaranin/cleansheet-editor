@@ -47,6 +47,8 @@ const FormatButton = memo(function FormatButton({
 
   return (
     <button
+      aria-label={tooltipLabel}
+      aria-pressed={isActive}
       onClick={onClick}
       onPointerDown={handlePointerDown}
       onMouseDown={handleMouseDown}

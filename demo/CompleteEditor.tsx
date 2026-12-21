@@ -57,8 +57,8 @@ export default function CompleteEditor({
   const [element, attach] = useState<HTMLElement | null>(null);
   const [margin, sidebar] = useState<HTMLDivElement | null>(null);
   const journal = content
-    .replace("<blockquote><p>", '<p data-kind="quote">')
-    .replace("</blockquote>", "")
+    .replaceAll("<blockquote><p>", '<p data-kind="quote">')
+    .replaceAll("</blockquote>", "")
     .replace(/<\/?ul>/g, "")
     .replaceAll("<li>", '<p data-kind="bullet">')
     .replaceAll("</li>", "</p>");

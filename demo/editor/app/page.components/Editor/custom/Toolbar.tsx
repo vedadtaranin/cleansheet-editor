@@ -6632,7 +6632,7 @@ export default function Toolbar({ editor, isPageReady = false, commentMarginTarg
       >
         {hasWritingProvider() && <>
 {/* AI Text Improvement Button */}
-        <button
+        <button aria-label="Improve with AI"
           onMouseDown={(e) => {
             // Keep selection visible until we capture + act on it.
             e.preventDefault()
@@ -6731,7 +6731,7 @@ export default function Toolbar({ editor, isPageReady = false, commentMarginTarg
             scheduleHoverClose('textFormat')
           }}
         >
-          <button
+          <button aria-label="Text style"
             ref={textFormatButtonRef}
             onMouseDown={() => {
               // Prevent toolbar blink when clicking on dropdown trigger
@@ -6782,7 +6782,7 @@ export default function Toolbar({ editor, isPageReady = false, commentMarginTarg
         />
 
         {/* Italic */}
-        <button
+        <button aria-label="Italic"
           onClick={() => {
             if (!editor) return
 
@@ -6892,7 +6892,7 @@ export default function Toolbar({ editor, isPageReady = false, commentMarginTarg
         </button>
 
         {/* Underline */}
-        <button
+        <button aria-label="Underline"
           onClick={() => {
             if (!editor) return
             // Capture selection state before formatting
@@ -6934,7 +6934,7 @@ export default function Toolbar({ editor, isPageReady = false, commentMarginTarg
         </button>
 
         {/* Strikethrough */}
-        <button
+        <button aria-label="Strikethrough"
           onClick={() => {
             if (!editor) return
             // Capture selection state before formatting
@@ -6999,7 +6999,7 @@ export default function Toolbar({ editor, isPageReady = false, commentMarginTarg
             lastToolbarUiInteractionAtRef.current = Date.now()
           }}
         >
-          <button
+          <button aria-label="Apply colors"
             ref={colorsButtonRef}
             onClick={() => {
               // If quickFormat is set, apply it on click
@@ -7052,7 +7052,7 @@ export default function Toolbar({ editor, isPageReady = false, commentMarginTarg
               </g>
             </svg>
           </button>
-          <button
+          <button aria-label="Color options"
             onClick={() => {
               if (showColorsDropdown) closeAllDropdowns()
               else openHoverDropdown('colors')
@@ -7092,7 +7092,7 @@ export default function Toolbar({ editor, isPageReady = false, commentMarginTarg
             scheduleHoverClose('alignment')
           }}
         >
-          <button
+          <button aria-label="Alignment"
             ref={alignmentButtonRef}
             onMouseDown={() => {
               // Prevent toolbar blink when clicking on dropdown trigger
@@ -7145,7 +7145,7 @@ export default function Toolbar({ editor, isPageReady = false, commentMarginTarg
         <div
           style={{ display: 'flex' }}
         >
-          <button
+          <button aria-label="Add link"
             onMouseDown={(e) => {
               // Prevent the toolbar click from collapsing selection before we capture it.
               e.preventDefault()
@@ -7203,7 +7203,7 @@ export default function Toolbar({ editor, isPageReady = false, commentMarginTarg
         <div style={{ width: 1, height: 18, background: 'rgba(0, 0, 0, 0.08)', margin: '0 2px' }} />
 
         {/* Subpage Button */}
-        <button
+        <button aria-label="Create subpage"
           onClick={() => {
             markToolbarUiInteraction()
             // Create subpage from selection
@@ -7303,7 +7303,7 @@ export default function Toolbar({ editor, isPageReady = false, commentMarginTarg
         <div style={{ width: 1, height: 18, background: 'rgba(0, 0, 0, 0.08)', margin: '0 2px' }} />
 
         {/* Comment Button */}
-        <button
+        <button aria-label="Comment"
           data-toolbar-comment-button
           onClick={() => {
             markToolbarUiInteraction()
@@ -9214,7 +9214,7 @@ export default function Toolbar({ editor, isPageReady = false, commentMarginTarg
                     if (!isSelected) e.currentTarget.style.borderRadius = '50%'
                     hideColorEffectTooltip()
                   }}
-                  aria-label={c === 'transparent' ? 'No background' : `Hintergrundfarbe ${c}`}
+                  aria-label={c === 'transparent' ? 'No background' : `Background color ${c}`}
                 >
                   {c === 'transparent' && (
                     <div style={{
@@ -9286,7 +9286,7 @@ export default function Toolbar({ editor, isPageReady = false, commentMarginTarg
                     if (!isSelected && !isDisabled) e.currentTarget.style.borderRadius = '50%'
                     hideColorEffectTooltip()
                   }}
-                  aria-label={`Textfarbe ${c}`}
+                  aria-label={`Text color ${c}`}
                 />
               )
             })}
@@ -9591,15 +9591,15 @@ export default function Toolbar({ editor, isPageReady = false, commentMarginTarg
                 key={`toolbar-tone-${tone.value}`}
                 type="button"
                 onClick={() => setEmojiSkinTone(tone.value)}
-                aria-label={`Hautton: ${tone.label}`}
+                aria-label={`Skin tone ${tone.label}`}
                 onMouseEnter={(e) => {
-                  showEmojiTooltip(e.currentTarget, `Hautton: ${tone.label}`)
+                  showEmojiTooltip(e.currentTarget, `Skin tone ${tone.label}`)
                   if (emojiSkinTone !== tone.value) {
                     e.currentTarget.style.background = 'rgba(0, 0, 0, 0.06)'
                   }
                 }}
                 onMouseMove={(e) => {
-                  showEmojiTooltip(e.currentTarget, `Hautton: ${tone.label}`)
+                  showEmojiTooltip(e.currentTarget, `Skin tone ${tone.label}`)
                 }}
                 onMouseLeave={(e) => {
                   setEmojiTabTooltip(null)

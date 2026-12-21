@@ -71,7 +71,7 @@ function Demo() {
       <header>
         <div className="brand">
           <img src="/sheet.svg" alt="" width="34" />
-          CleanSheet <span>UI</span>
+          CleanSheet <span>{full ? "Editor" : "Toolbar"}</span>
         </div>
         <section className="controls">
           <div>

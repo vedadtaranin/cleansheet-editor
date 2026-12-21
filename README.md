@@ -1,14 +1,19 @@
-# CleanSheet Editor and Toolbar
+# CleanSheet Editor
 
-Select a sentence, change its style, then turn the paragraph into a quote. The toolbar follows the selection and keeps it active between actions.
+A React and Tiptap 3 editor with a floating formatting toolbar, collapsible sections and nine widgets. Select a sentence to format it, or move to any line and click **+** to add a block.
 
-**[Try the editable demo](https://cleansheet-toolbar.vercel.app/)** · [Installation](#installation) · [MIT](LICENSE)
+**[Try the editor](https://cleansheet-toolbar.vercel.app/)** · [Source releases](https://github.com/vedadtaranin/cleansheet-toolbar/releases) · [MIT](LICENSE)
 
-An open-source React editor built on Tiptap 3, with a standalone toolbar for existing projects. The demo starts with a selected phrase. Hover over the text style button to open the block menu or the multicolored **A** to change the selection. Use **Reset** to start over. Edits stay in the current page and disappear on reload.
+| What you want | Where to start |
+| --- | --- |
+| The full editor, including the cover, outline and widgets | [Run the source project](#full-editor) |
+| The formatting toolbar for your existing Tiptap app | [Install the standalone toolbar](#installation) · [Try it](https://cleansheet-toolbar.vercel.app/?toolbar) |
+
+The demo starts with a selected phrase. Hover over the text style button to open the block menu or the multicolored **A** to change the selection. **Reset** and reload both discard edits.
 
 ## Full editor
 
-Clone this repository to run the full [editor](demo/CompleteEditor.tsx) with its [extensions](demo/editor/app/page.components/Editor/tiptap/TipTapEditor.tsx), [toolbar](demo/editor/app/page.components/Editor/custom/Toolbar.tsx) and [widgets](demo/editor/app/widgets).
+Use Node.js 24 and npm. Clone this repository to run the full [editor](demo/CompleteEditor.tsx) with its [extensions](demo/editor/app/page.components/Editor/tiptap/TipTapEditor.tsx), [toolbar](demo/editor/app/page.components/Editor/custom/Toolbar.tsx) and [widgets](demo/editor/app/widgets).
 
 ```sh
 git clone https://github.com/vedadtaranin/cleansheet-toolbar.git
@@ -71,7 +76,7 @@ export default function Notes() {
 
 The toolbar styles are scoped. Your editor controls the document typography, list markers and quote styles. See [the demo stylesheet](demo/demo.css) for an example. If your editor already registers extensions for text style, color, font family, font size, highlight, alignment or tasks, keep only one instance of each.
 
-## Controls
+## Standalone toolbar controls
 
 | Menu | Options |
 | --- | --- |
@@ -104,17 +109,23 @@ Hide optional controls with boolean props. All default to true. These props chan
 
 Available switches are `headings`, `lists`, `quotes`, `colors`, `effects`, `links`, `emojis`, `fonts`, `alignment` and `code`. Actions appear under **More**. Use them to connect your own comment or writing tools. The component includes no backend, AI service or storage.
 
-## CleanSheet behavior
+## Standalone toolbar behavior
 
 Hover to explore a menu. The rows reverse when it opens above the toolbar, keeping the everyday choices closest to your pointer. With a mouse, drag over multiple lines in either direction to move the toolbar to the end of the drag. The text menu exposes levels 3–7 through **More levels**. Level 7 uses a paragraph with an accessible heading role.
 
 **Formula field** turns the selection into an inline KaTeX expression. Click the result to edit its source or insert a symbol. Hold a **Copy field** for 700 ms to copy its contents in browsers with clipboard access.
 
-Supply optional `onPage`, `onComment` or `onWrite` callbacks receiving the active editor to connect the original action icons to your app. With `onWrite`, **More** moves into the text menu. The demo keeps comments and subpages as temporary notes, linked to the selected wording. The sparkle menu runs locally and makes no AI calls.
+Supply optional `onPage`, `onComment` or `onWrite` callbacks receiving the active editor to connect the original action icons to your app. With `onWrite`, **More** moves into the text menu. The standalone demo keeps comments and subpages as temporary notes, linked to the selected wording. The sparkle menu runs locally and makes no AI calls.
+
+## Contributing
+
+Reproduce the problem in the [editor](https://cleansheet-toolbar.vercel.app/) or [toolbar](https://cleansheet-toolbar.vercel.app/?toolbar), then [open an issue](https://github.com/vedadtaranin/cleansheet-toolbar/issues/new) with your browser, steps, expected result and actual result. Use sample documents and files to keep personal data out of public reports.
+
+For a pull request, keep the change focused, add a regression test when fixing a bug and run both checks below. Include a short recording or screenshot for visible changes.
 
 ## Development
 
-Use Node.js 24 and npm. Run `npm ci`, then `npm run dev` for the demo. Run `npm test` for selection and formatting tests, `npm run build` for the typed library and demo, and `npm pack` for a local tarball.
+Run `npm ci`, then `npm run dev` for the demo. Run `npm test` for selection and formatting tests, `npm run build` for the typed library and demo, and `npm pack` for a standalone toolbar tarball. The full editor ships as source in GitHub releases.
 
 ## Author
 

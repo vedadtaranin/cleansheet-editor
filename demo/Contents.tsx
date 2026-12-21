@@ -17,11 +17,14 @@ export function Contents({ editor }: { editor: Editor | null }) {
       setRows(
         Array.from(
           doc.querySelectorAll<HTMLElement>(
-            'h1,h2,h3,h4,h5,h6,[data-cs-level="7"]',
+            'h1,h2,h3,h4,h5,h6,h7,[data-cs-level="7"]',
           ),
           (el) => ({
             el,
-            text: el.innerText.trim() || "Untitled",
+            text:
+              (
+                el.querySelector<HTMLElement>(".cs-heading-content") ?? el
+              ).innerText.trim() || "Untitled",
             level: Number(el.dataset.csLevel ?? el.tagName[1]),
           }),
         ),

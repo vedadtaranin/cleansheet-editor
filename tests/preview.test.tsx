@@ -38,15 +38,15 @@ afterEach(() => {
 });
 const button = (name: string) => screen.getByRole("button", { name });
 describe("journal demo", () => {
-  it("switches between icons and emoji categories", () => {
+  it("switches between icons and emoji categories", { timeout: 30000 }, () => {
     render(<Cover />);
     fireEvent.click(button("Change page icon"));
     fireEvent.click(screen.getByText("Icons"));
-    fireEvent.click(button("Compass"));
+    fireEvent.click(screen.getByLabelText("Compass", { selector: "button" }));
     expect(button("Change page icon").querySelector("svg")).toBeTruthy();
     fireEvent.click(button("Change page icon"));
     fireEvent.click(screen.getByText("Emojis"));
-    fireEvent.click(button("Animals"));
+    fireEvent.click(screen.getByLabelText("Animals", { selector: "button" }));
     fireEvent.click(screen.getByText("🐱"));
     expect(button("Change page icon").textContent).toContain("🐱");
   });

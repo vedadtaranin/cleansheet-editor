@@ -2,7 +2,9 @@
 
 A React and Tiptap 3 editor with a floating formatting toolbar, collapsible sections and nine widgets. Select a sentence to format it, or move to any line and click **+** to add a block.
 
-**[Try the editor](https://cleansheet-toolbar.vercel.app/)** · [Source releases](https://github.com/vedadtaranin/cleansheet-toolbar/releases) · [MIT](LICENSE)
+**[Try the editor](https://cleansheet-toolbar.vercel.app/)** · [Source releases](https://github.com/vedadtaranin/cleansheet-editor/releases) · [MIT](LICENSE)
+
+[![Illustrated walkthrough of formatting text, following wrapped lines and inserting a file manager](preview/editor.gif)](https://cleansheet-toolbar.vercel.app/)
 
 | What you want | Where to start |
 | --- | --- |
@@ -16,8 +18,8 @@ The demo starts with a selected phrase. Hover over the text style button to open
 Use Node.js 24 and npm. Clone this repository to run the full [editor](demo/CompleteEditor.tsx) with its [extensions](demo/editor/app/page.components/Editor/tiptap/TipTapEditor.tsx), [toolbar](demo/editor/app/page.components/Editor/custom/Toolbar.tsx) and [widgets](demo/editor/app/widgets).
 
 ```sh
-git clone https://github.com/vedadtaranin/cleansheet-toolbar.git
-cd cleansheet-toolbar
+git clone https://github.com/vedadtaranin/cleansheet-editor.git
+cd cleansheet-editor
 npm ci
 npm run dev
 ```
@@ -40,10 +42,12 @@ The [standalone toolbar demo](https://cleansheet-toolbar.vercel.app/?toolbar) us
 
 ## Installation
 
+The standalone package is still named `cleansheet-toolbar`. Existing imports and release URLs continue to work.
+
 In an existing React 18 or 19 project, install matching Tiptap 3 packages and the compiled release from GitHub.
 
 ```sh
-npm install katex@0.19 @tiptap/core@3 @tiptap/pm@3 @tiptap/react@3 @tiptap/starter-kit@3 https://github.com/vedadtaranin/cleansheet-toolbar/releases/download/v0.2.1/cleansheet-toolbar-0.2.1.tgz
+npm install katex@0.19 @tiptap/core@3 @tiptap/pm@3 @tiptap/react@3 @tiptap/starter-kit@3 https://github.com/vedadtaranin/cleansheet-editor/releases/download/v0.2.1/cleansheet-toolbar-0.2.1.tgz
 ```
 
 ```tsx
@@ -119,7 +123,7 @@ Supply optional `onPage`, `onComment` or `onWrite` callbacks receiving the activ
 
 ## Contributing
 
-Reproduce the problem in the [editor](https://cleansheet-toolbar.vercel.app/) or [toolbar](https://cleansheet-toolbar.vercel.app/?toolbar), then [open an issue](https://github.com/vedadtaranin/cleansheet-toolbar/issues/new) with your browser, steps, expected result and actual result. Use sample documents and files to keep personal data out of public reports.
+Reproduce the problem in the [editor](https://cleansheet-toolbar.vercel.app/) or [toolbar](https://cleansheet-toolbar.vercel.app/?toolbar), then [open an issue](https://github.com/vedadtaranin/cleansheet-editor/issues/new) with your browser, steps, expected result and actual result. Use sample documents and files to keep personal data out of public reports.
 
 For a pull request, keep the change focused, add a regression test when fixing a bug and run both checks below. Include a short recording or screenshot for visible changes.
 

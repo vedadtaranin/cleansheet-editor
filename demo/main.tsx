@@ -27,7 +27,7 @@ import "../src/style.css";
 import "./demo.css";
 import "./preview.css";
 
-const repo = "https://github.com/vedadtaranin/cleansheet-toolbar";
+const repo = "https://github.com/vedadtaranin/cleansheet-editor";
 
 const content = `
 <p>We left the cabin before sunrise. By the time we reached the ridge, the valley had disappeared under a blanket of clouds.</p>

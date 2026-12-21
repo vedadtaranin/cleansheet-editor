@@ -4,7 +4,7 @@
   "type": "module",
   "license": "MIT",
   "author": "Vedad Taranin",
-  "repository": "github:vedadtaranin/cleansheet-toolbar",
+  "repository": "github:vedadtaranin/cleansheet-editor",
   "files": [
     "lib"
   ],

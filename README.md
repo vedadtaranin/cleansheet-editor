@@ -11,7 +11,7 @@ A standalone React component adapted from the CleanSheet editor for Tiptap 3. Th
 In an existing React 18 or 19 project, install matching Tiptap 3 packages and the compiled release from GitHub.
 
 ```sh
-npm install katex@0.19 @tiptap/core@3 @tiptap/pm@3 @tiptap/react@3 @tiptap/starter-kit@3 https://github.com/vedadtaranin/cleansheet-toolbar/releases/download/v0.2.0/cleansheet-toolbar-0.2.0.tgz
+npm install katex@0.19 @tiptap/core@3 @tiptap/pm@3 @tiptap/react@3 @tiptap/starter-kit@3 https://github.com/vedadtaranin/cleansheet-toolbar/releases/download/v0.2.1/cleansheet-toolbar-0.2.1.tgz
 ```
 
 ```tsx

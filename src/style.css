@@ -10,7 +10,7 @@
   box-sizing: border-box;
 }
 .cs-glass {
-  background: rgba(255, 255, 255, 0.52);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   border: 1px solid rgba(0, 0, 0, 0.12);
@@ -475,7 +475,7 @@
 /* Keep menus legible in embedded WebKit views that omit backdrop blur. */
 @supports (-webkit-hyphens: none) or (not (backdrop-filter: blur(1px))) {
   .cs-glass {
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.98);
   }
 }
 @media (prefers-reduced-transparency: reduce) {

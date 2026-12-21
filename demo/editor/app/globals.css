@@ -1,0 +1,2116 @@
+:root {
+  --scrollbar-compensation: 0px;
+  --font-clash: 'Clash Display', system-ui, sans-serif;
+  --font-general-sans: 'General Sans', system-ui, sans-serif;
+}
+
+/* Global box-sizing reset to prevent overflow issues */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* Allow content to extend beyond viewport for comment margin */
+/* Utility: hide scrollbars but keep scrolling */
+.hide-scrollbar {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
+/* Thin scrollbar for comment textareas */
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+}
+.thin-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.15);
+  border-radius: 2px;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.25);
+}
+
+.ai-scroll-area {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+}
+
+div.ai-scroll-area::-webkit-scrollbar,
+textarea.ai-scroll-area::-webkit-scrollbar {
+  width: 2px !important;
+  height: 2px !important;
+  background: transparent !important;
+}
+
+div.ai-scroll-area::-webkit-scrollbar-track,
+textarea.ai-scroll-area::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+div.ai-scroll-area::-webkit-scrollbar-thumb,
+textarea.ai-scroll-area::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.15) !important;
+  border-radius: 1px !important;
+}
+
+div.ai-scroll-area:hover::-webkit-scrollbar-thumb,
+textarea.ai-scroll-area:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.22) !important;
+}
+
+/* Hide native scrollbar entirely – used by AiScrollArea overlay pattern */
+.ai-scroll-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.ai-scroll-hidden::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+.ai-scroll-hidden::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ai-scroll-hidden::-webkit-scrollbar-thumb {
+  background-color: transparent;
+}
+
+/* Formelbox: hide native scrollbar completely (custom 3px overlay thumb is used) */
+.formelbox-scroll-area {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.formelbox-scroll-area::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.formelbox-scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.formelbox-scroll-area::-webkit-scrollbar-thumb {
+  background-color: transparent;
+}
+
+/* TableOfContents: hide native scrollbar (custom 3px overlay thumb is used) */
+.toc-scroll-area {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.toc-scroll-area::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.toc-scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.toc-scroll-area::-webkit-scrollbar-thumb {
+  background-color: transparent;
+}
+
+/* Drag-drop preview zone - CSS-only drag hover (no JS state!) */
+.preview-dropzone {
+  border: 1px dashed #d0d0d0;
+}
+.preview-dropzone.drag-over {
+  border: 1px dashed #2C2F2E !important;
+}
+
+/* CopyBox IMAGE dropzone - CSS :hover for INSTANT response during drag */
+.copybox-image-dropzone {
+  border: 1px dashed #d0d0d0;
+}
+.copybox-image-dropzone:hover {
+  border-color: #2C2F2E !important;
+}
+
+/* CopyBox dropzone - uses data-attribute for drag state (set via DOM, not React state) */
+.copybox-dropzone {
+  border: 1px dashed #d0d0d0;
+}
+.copybox-dropzone[data-dragging="true"] {
+  border-color: #2C2F2E;
+}
+
+/* Countdown dropzone */
+.countdown-dropzone {
+  border: 1px dashed #d0d0d0;
+}
+.countdown-dropzone[data-dragging="true"] {
+  border-color: #2C2F2E;
+}
+
+/* FileManager dropzone */
+.filemanager-dropzone {
+  border: 1px dashed #d0d0d0;
+}
+.filemanager-dropzone[data-dragging="true"] {
+  border-color: #2C2F2E;
+}
+
+/* FileManager Desktop File Upload dropzone - instant response via RAF polling */
+.filemanager-desktop-dropzone[data-file-dragging="true"] {
+  outline: 1px dashed #2C2F2E !important;
+  outline-offset: -1px;
+  background: rgba(255, 255, 255, 0.5) !important;
+}
+
+
+
+/* We render our own block drop indicator line; hide ProseMirror's dropcursor to avoid a second line. */
+.ProseMirror-dropcursor,
+.prosemirror-dropcursor-block,
+.prosemirror-dropcursor-inline {
+  display: none !important;
+}
+
+/* Hide ProseMirror/TipTap's native drag ghost - we render our own */
+.ProseMirror-hideselection *::selection { background: transparent; }
+/* Hide the GapCursor - it appears as a cursor line between blocks which can look like an empty line. */
+.ProseMirror-gapcursor { display: none !important; }
+/* The dragged node clone that ProseMirror creates */
+.ProseMirror [draggable][contenteditable=false] { user-select: none; }
+
+/* Re-enable drag on explicit widget drag handles */
+.copybox-wrapper [data-drag-handle],
+.codebox-wrapper [data-drag-handle] {
+  -webkit-user-drag: element !important;
+}
+
+/* CodeBox textarea - remove all focus outlines */
+.codebox-textarea,
+.codebox-textarea:focus,
+.codebox-textarea:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border: none !important;
+  -webkit-appearance: none;
+}
+
+/* CodeBox syntax highlighter - remove all borders */
+.codebox-textarea + div pre,
+.codebox-textarea + div code,
+.codebox-textarea ~ div pre,
+.codebox-textarea ~ div code,
+pre[class*="language-"],
+code[class*="language-"] {
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Spinner animation for loading states */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes loadingBarSlide {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(320%); }
+}
+
+/* 👇 HIER DRUNTER EINFÜGEN */
+
+/* Satoshi Font */
+/* Simple fade in animation */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Simple fade out animation */
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes titlePlaceholderShimmer {
+  0% { background-position: 180% 0; }
+  8% { background-position: 180% 0; }
+  19% { background-position: -20% 0; }
+  100% { background-position: -20% 0; }
+}
+
+/* Modal fade + scale (centered with translate) */
+@keyframes modalFadeScale {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* Modal fade out (centered with translate) */
+@keyframes modalFadeOut {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+/* Tooltip with centered positioning */
+@keyframes tooltipFadeScale { to { opacity:1; transform:translate(-50%,-50%) scale(1) } }
+
+@keyframes fadeOutDropHighlight {
+  0%, 24% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Smooth slide-down + fade for reply expansion */
+@keyframes replySlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Toolbar Animation */
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.95) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(1) translateY(0);
+  }
+}
+
+/* Link hover menu animation - preserves translateX(-50%) translateY(-100%) */
+@keyframes linkHoverFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-100%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-100%) scale(1);
+  }
+}
+
+/* Dropdown Animation (no translateX) */
+@keyframes fadeInScaleDropdown {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Drop wiggle for moved blocks */
+@keyframes dropWiggle {
+  0% { transform: translateX(0) scale(1); }
+  20% { transform: translateX(-6px) scale(1.02); }
+  40% { transform: translateX(6px) scale(1.02); }
+  60% { transform: translateX(-4px) scale(1.015); }
+  80% { transform: translateX(3px) scale(1.01); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+.cs-drop-wiggle {
+  animation: dropWiggle 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Figma-style border-radius morph on hover */
+.toolbar-box {
+  position: relative;
+  --glass-x: 50%;
+  --glass-y: 50%;
+  --glass-tx: 0px;
+  --glass-ty: 0px;
+  border-radius: 8px;
+  transition: border-radius 0.6s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.15s ease;
+}
+
+.toolbar-box::before {
+  content: '';
+  position: absolute;
+  inset: -40px;
+  background: radial-gradient(
+    220px 140px at var(--glass-x) var(--glass-y),
+    rgba(255, 255, 255, 0.40) 0%,
+    rgba(255, 255, 255, 0.18) 32%,
+    rgba(255, 255, 255, 0.0) 62%
+  );
+  transform: translate3d(var(--glass-tx), var(--glass-ty), 0);
+  pointer-events: none;
+  opacity: 0.9;
+  transition: opacity 0.15s ease;
+  will-change: transform;
+}
+
+/* Subpage hover panel: disable toolbar glow so it doesn't wash out hovered text */
+.subpage-hover-box::before {
+  opacity: 0 !important;
+}
+
+.toolbar-box > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Dropdown with same morph effect */
+.dropdown-box {
+  border-radius: 8px;
+  transition: border-radius 0.6s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.15s ease;
+}
+
+.dropdown-box:hover {
+  border-radius: 2px;
+}
+
+/* Gradient rotation for logo hover */
+@keyframes gradientRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.logo-button-rainbow {
+  background: transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.logo-button-rainbow::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 182, 193, 0.4),
+    rgba(186, 225, 255, 0.4),
+    rgba(186, 255, 201, 0.4),
+    rgba(255, 218, 185, 0.4),
+    rgba(255, 182, 193, 0.4)
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+}
+
+.logo-button-rainbow:hover::before,
+.logo-button-rainbow.active::before {
+  opacity: 1;
+  animation: gradientRotate 3s linear infinite;
+}
+
+.logo-button-rainbow.disabled::before {
+  opacity: 0 !important;
+  animation: none !important;
+}
+
+/* Dropdown arrow rotation animation */
+.dropdown-arrow {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: rotate(180deg); /* Points up by default */
+}
+
+.dropdown-arrow.open {
+  transform: rotate(0deg); /* Points down when dropdown opens downward */
+}
+
+/* Sub-dropdown arrow rotation animation */
+.sub-dropdown-arrow {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sub-dropdown-arrow.open {
+  transform: rotate(180deg);
+}
+
+/* Heading styles - block level elements */
+[data-heading-level] {
+  display: block;
+}
+
+/* Heading number span - editable and deletable */
+.heading-number {
+  color: #2C2F2E;
+  font-weight: 700;
+}
+
+/* List styles for editor */
+/* Lists use same 10px gap as paragraphs - each li is a standalone block */
+.editor-content ul,
+.editor-content ol {
+  margin: 0;
+  padding-left: 1.5em;
+  list-style-position: outside;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Ensure ul has bullets */
+.editor-content ul {
+  list-style-type: disc;
+}
+
+/* Hide native ol markers and use CSS counters for consistent font */
+/* The --counter-start CSS variable is set via JavaScript when start attribute is used */
+.editor-content ol {
+  list-style: none !important;
+  counter-reset: list-counter var(--counter-start, 0);
+}
+
+.editor-content ol > li {
+  counter-increment: list-counter;
+  position: relative;
+}
+
+.editor-content ol > li::before {
+  content: counter(list-counter) ". ";
+  position: absolute;
+  left: -1.5em;
+  color: #6f84fc;
+  font-family: Satoshi, Inter Variable, system-ui, sans-serif;
+  font-weight: 400;
+}
+
+/* Nested ol with lower-alpha - use attribute selector for inline styles */
+.editor-content ol[style*="lower-alpha"] {
+  list-style: none !important;
+  counter-reset: list-counter-alpha var(--counter-start, 0);
+}
+
+.editor-content ol[style*="lower-alpha"] > li {
+  counter-increment: list-counter-alpha;
+}
+
+.editor-content ol[style*="lower-alpha"] > li::before {
+  content: counter(list-counter-alpha, lower-alpha) ". ";
+  position: absolute;
+  left: -1.5em;
+  color: #6f84fc;
+  font-family: Satoshi, Inter Variable, system-ui, sans-serif;
+  font-weight: 400;
+}
+
+/* Third level ol with lower-roman */
+.editor-content ol[style*="lower-roman"] {
+  list-style: none !important;
+  counter-reset: list-counter-roman var(--counter-start, 0);
+}
+
+.editor-content ol[style*="lower-roman"] > li {
+  counter-increment: list-counter-roman;
+}
+
+.editor-content ol[style*="lower-roman"] > li::before {
+  content: counter(list-counter-roman, lower-roman) ". ";
+  position: absolute;
+  left: -1.5em;
+  color: #6f84fc;
+  font-family: Satoshi, Inter Variable, system-ui, sans-serif;
+  font-weight: 400;
+}
+
+/* Add consistent block spacing (same as paragraphs) */
+.editor-content > ul,
+.editor-content > ol {
+  margin-top: 0;
+}
+
+/* First element has no top margin */
+.editor-content > ul:first-child,
+.editor-content > ol:first-child {
+  margin-top: 0;
+}
+
+/* Page title input (top area) */
+.page-title-input::placeholder {
+  color: #c2c2c2;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* List items have no extra margin - gap handles spacing */
+.editor-content li {
+  margin: 0;
+}
+
+.editor-content ul li::marker {
+  font-weight: 700;
+  font-family: Satoshi, Inter Variable, system-ui, sans-serif;
+  color: #2C2F2E;
+}
+
+/* Nested lists - additional indentation, same gap */
+.editor-content ul ul,
+.editor-content ul ol,
+.editor-content ol ul,
+.editor-content ol ol {
+  margin: 0;
+  padding-left: 1.5em;
+  gap: 10px;
+}
+
+/* Third level nesting */
+.editor-content ul ul ul,
+.editor-content ul ul ol,
+.editor-content ul ol ul,
+.editor-content ul ol ol,
+.editor-content ol ul ul,
+.editor-content ol ul ol,
+.editor-content ol ol ul,
+.editor-content ol ol ol {
+  padding-left: 1.5em;
+}
+
+/* Paragraph styles - block-level spacing in the editor */
+/* Use gap instead of margins to avoid NodeView wrapper edge-cases */
+.tiptap-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Subpage link styles */
+.tiptap-editor .subpage-link {
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(44, 47, 46, 0.3);
+  cursor: pointer;
+  padding: 1px 2px 0px 22px;
+  border-radius: 3px 3px 0 0;
+  display: inline;
+  color: #2C2F2E !important;
+  -webkit-text-fill-color: #2C2F2E !important;
+  vertical-align: baseline;
+  position: relative;
+  top: 0.5px;
+  background-color: transparent;
+  transition: none !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%232C2F2E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 18px 18px;
+  background-position: left 50%;
+}
+
+/* Hover state - keep stable while popup is open */
+.tiptap-editor .subpage-link:hover,
+.tiptap-editor .subpage-link[data-subpage-hover="true"] {
+  color: #2C2F2E !important;
+  -webkit-text-fill-color: #2C2F2E !important;
+}
+
+/* Highlight when subpage is selected for deletion (first backspace) */
+.tiptap-editor .subpage-link.subpage-pending-delete {
+  background-color: rgba(239, 68, 68, 0.15);
+  border-bottom: none;
+}
+
+/* Selection highlight inside subpage link */
+.tiptap-editor .subpage-link::selection,
+.tiptap-editor .subpage-link *::selection {
+  background: rgba(44, 47, 46, 0.15);
+  color: inherit;
+}
+
+/* NodeSelection highlight (click or arrow-key into atomic node) */
+.tiptap-editor .subpage-link.ProseMirror-selectednode {
+  background-color: rgba(44, 47, 46, 0.18) !important;
+  border-radius: 3px;
+}
+
+/* Text selection spanning across the subpage node (covers icon padding area) */
+.tiptap-editor .subpage-link.subpage-in-selection {
+  background-color: rgba(44, 47, 46, 0.18) !important;
+  border-radius: 3px;
+}
+
+/* Override ::selection to be transparent when .subpage-in-selection is active (avoid double-highlight) */
+.tiptap-editor .subpage-link.subpage-in-selection::selection,
+.tiptap-editor .subpage-link.subpage-in-selection *::selection {
+  background: transparent;
+}
+
+.tiptap-editor > * {
+  margin: 0;
+}
+
+/* Heading spacing in editor content:
+   - Before heading: 20px total (10px gap + 10px heading top margin)
+   - After heading: 10px total (same as paragraph gap) */
+.tiptap-editor .cs-heading {
+  margin-top: 10px;
+}
+
+.tiptap-editor > .cs-heading:first-child {
+  margin-top: 0;
+}
+
+/* Optical alignment: paragraphs have inherent line-box whitespace; nodeviews don't.
+   Shift the CopyBox down slightly so spacing above/below matches paragraph-to-paragraph. */
+.tiptap-editor .copybox-wrapper {
+  padding-top: 0;
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+
+/* Trennstrich needs a touch more top offset for optical balance against paragraph line-boxes. */
+.tiptap-editor .copybox-wrapper.node-trennstrich {
+  margin-top: 3px;
+  margin-bottom: 2px;
+}
+
+/* Same optical alignment for CodeBox */
+.tiptap-editor .codebox-wrapper {
+  padding-top: 0;
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+
+/* Same optical alignment for Formelbox - add small top margin for visual balance */
+.tiptap-editor .formelbox-wrapper {
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+
+/* Formelbox selection border (shows on NodeSelection immediately) */
+.tiptap-editor .formelbox-selection-border {
+  opacity: 0;
+  transition: none;
+}
+.tiptap-editor .formelbox-wrapper.ProseMirror-selectednode .formelbox-selection-border,
+.tiptap-editor .formelbox-wrapper[data-selected='true'] .formelbox-selection-border {
+  opacity: 1;
+  transition: none;
+}
+
+/* CopyBox selection border (shows on NodeSelection immediately) */
+.tiptap-editor .copybox-selection-border {
+  opacity: 0;
+  transition: none;
+}
+.tiptap-editor .copybox-wrapper.ProseMirror-selectednode .copybox-selection-border,
+.tiptap-editor .copybox-wrapper[data-selected='true'] .copybox-selection-border {
+  opacity: 1;
+  transition: none;
+}
+
+/* CodeBox selection border (shows on NodeSelection immediately) */
+.tiptap-editor .codebox-selection-border {
+  opacity: 0;
+  transition: none;
+}
+.tiptap-editor .codebox-wrapper.ProseMirror-selectednode .codebox-selection-border,
+.tiptap-editor .codebox-wrapper[data-selected='true'] .codebox-selection-border {
+  opacity: 1;
+  transition: none;
+}
+
+.tiptap-editor .codebox-wrapper[data-external-drag-shield='true'],
+.tiptap-editor .codebox-wrapper[data-external-drag-shield='true'] * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+.tiptap-editor .codebox-wrapper[data-external-drag-shield='true'] ::selection {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+.tiptap-editor .codebox-wrapper[data-external-drag-shield='true'] ::-moz-selection {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+.tiptap-editor .codebox-wrapper[data-external-drag-shield='true'] textarea {
+  pointer-events: none !important;
+}
+
+.tiptap-editor .copybox-wrapper[data-external-drag-shield='true'],
+.tiptap-editor .copybox-wrapper[data-external-drag-shield='true'] * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+.tiptap-editor .copybox-wrapper[data-external-drag-shield='true']::selection,
+.tiptap-editor .copybox-wrapper[data-external-drag-shield='true'] *::selection {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+.tiptap-editor .copybox-wrapper[data-external-drag-shield='true']::-moz-selection,
+.tiptap-editor .copybox-wrapper[data-external-drag-shield='true'] *::-moz-selection {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+.tiptap-editor .copybox-wrapper[data-external-drag-shield='true'] {
+  pointer-events: none !important;
+}
+
+.tiptap-editor .copybox-wrapper[data-external-drag-shield='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  background: transparent;
+  border-radius: inherit;
+  z-index: 250;
+}
+
+.tiptap-editor .copybox-wrapper[data-external-drag-shield='true'] textarea,
+.tiptap-editor .copybox-wrapper[data-external-drag-shield='true'] [contenteditable] {
+  pointer-events: none !important;
+}
+
+.tiptap-editor .copybox-wrapper[data-external-drag-hide-selection='true']::selection,
+.tiptap-editor .copybox-wrapper[data-external-drag-hide-selection='true'] *::selection {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+.tiptap-editor .copybox-wrapper[data-external-drag-hide-selection='true']::-moz-selection,
+.tiptap-editor .copybox-wrapper[data-external-drag-hide-selection='true'] *::-moz-selection {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+html[data-suppress-widget-selection='true'] .tiptap-editor .formelbox-selection-border,
+html[data-suppress-widget-selection='true'] .tiptap-editor .toc-selection-border,
+html[data-suppress-widget-selection='true'] .tiptap-editor .copybox-selection-border,
+html[data-suppress-widget-selection='true'] .tiptap-editor .codebox-selection-border {
+  opacity: 0 !important;
+}
+
+.tiptap-editor .countdown-node-wrapper.ProseMirror-selectednode,
+.tiptap-editor .node-countdown.ProseMirror-selectednode,
+html[data-suppress-widget-selection='true'] .tiptap-editor .countdown-node-wrapper.ProseMirror-selectednode,
+html[data-suppress-widget-selection='true'] .tiptap-editor .node-countdown.ProseMirror-selectednode {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.tiptap-editor .copybox-wrapper.ProseMirror-selectednode,
+.tiptap-editor .node-copyBox.ProseMirror-selectednode,
+.tiptap-editor .node-hinweis.ProseMirror-selectednode,
+.tiptap-editor .node-trennstrich.ProseMirror-selectednode,
+html[data-suppress-widget-selection='true'] .tiptap-editor .copybox-wrapper.ProseMirror-selectednode,
+html[data-suppress-widget-selection='true'] .tiptap-editor .node-copyBox.ProseMirror-selectednode,
+html[data-suppress-widget-selection='true'] .tiptap-editor .node-hinweis.ProseMirror-selectednode,
+html[data-suppress-widget-selection='true'] .tiptap-editor .node-trennstrich.ProseMirror-selectednode {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.tiptap-editor .filemanager-node-wrapper.ProseMirror-selectednode,
+.tiptap-editor .node-fileManager.ProseMirror-selectednode,
+.tiptap-editor .node-filemanager.ProseMirror-selectednode,
+.tiptap-editor .node-file-manager.ProseMirror-selectednode,
+html[data-suppress-widget-selection='true'] .tiptap-editor .filemanager-node-wrapper.ProseMirror-selectednode,
+html[data-suppress-widget-selection='true'] .tiptap-editor .node-fileManager.ProseMirror-selectednode,
+html[data-suppress-widget-selection='true'] .tiptap-editor .node-filemanager.ProseMirror-selectednode,
+html[data-suppress-widget-selection='true'] .tiptap-editor .node-file-manager.ProseMirror-selectednode {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Same spacing for Table of Contents widget */
+.tiptap-editor .toc-wrapper {
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+
+/* Same optical alignment for Countdown - match Formelbox spacing */
+.tiptap-editor .countdown-wrapper,
+.tiptap-editor .countdown-node-wrapper {
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+
+/* Same optical alignment for FileManager widget */
+.tiptap-editor .filemanager-node-wrapper {
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+
+/* TOC selection border (shows on NodeSelection immediately) */
+.tiptap-editor .toc-selection-border {
+  opacity: 0;
+  transition: none;
+}
+.tiptap-editor .toc-wrapper.ProseMirror-selectednode .toc-selection-border,
+.tiptap-editor .toc-wrapper[data-selected='true'] .toc-selection-border {
+  opacity: 1;
+  transition: none;
+}
+
+/* FormelFeld (inline formula) - must render fully inline */
+.tiptap-editor .node-formelFeld {
+  display: inline !important;
+}
+.tiptap-editor .node-formelFeld > span {
+  display: inline !important;
+}
+.tiptap-editor .node-formelFeld .formelfeld-wrapper {
+  display: inline !important;
+}
+.tiptap-editor .node-formelFeld .formelfeld-rendered {
+  display: inline !important;
+}
+/* KaTeX wrapping: allow text to wrap naturally, protect superscript/subscript groups */
+.tiptap-editor .node-formelFeld .katex {
+  display: inline !important;
+  text-indent: 0;
+  white-space: normal;
+}
+.tiptap-editor .node-formelFeld .katex-html {
+  display: inline !important;
+  white-space: normal;
+}
+.tiptap-editor .node-formelFeld .katex-html > .base {
+  white-space: normal;
+  display: inline;
+  word-break: break-all;
+}
+/* Strut spans are zero-width height placeholders that cause empty background on line 1 */
+.tiptap-editor .node-formelFeld .katex-html .strut {
+  display: none;
+}
+/* Keep superscript/subscript groups together so they don't break across lines */
+.tiptap-editor .node-formelFeld .katex-html .mord:has(.msupsub),
+.tiptap-editor .node-formelFeld .katex-html .mop:has(.msupsub) {
+  white-space: nowrap;
+  display: inline-block;
+}
+
+/* Extra spacing between consecutive widgets (10px gap + 10px margin = 20px total) */
+.tiptap-editor :is(
+    .node-copyBox,
+    .node-codeBox,
+    .node-formulaBox,
+    .node-tableOfContents,
+    .node-fileManager,
+    .node-filemanager,
+    .node-file-manager,
+    .node-countdown
+  )
+  + :is(
+    .node-copyBox,
+    .node-codeBox,
+    .node-formulaBox,
+    .node-tableOfContents,
+    .node-fileManager,
+    .node-filemanager,
+    .node-file-manager,
+    .node-countdown
+  ) {
+  margin-top: 10px;
+}
+
+/* Paragraph/text elements while dragging - class is used for tracking, overlay does visual dimming */
+p.is-dragging-block,
+h1.is-dragging-block,
+h2.is-dragging-block,
+h3.is-dragging-block,
+h4.is-dragging-block,
+h5.is-dragging-block,
+h6.is-dragging-block,
+ul.is-dragging-block,
+ol.is-dragging-block,
+blockquote.is-dragging-block,
+.is-dragging-block {
+  opacity: 0.45 !important;
+  transition: none !important;
+}
+
+/* For heading drags, the source block must stay visually plain (no bg/ring/border) */
+.tiptap-editor .cs-heading.is-dragging-block,
+.tiptap-editor h1.is-dragging-block,
+.tiptap-editor h2.is-dragging-block,
+.tiptap-editor h3.is-dragging-block,
+.tiptap-editor h4.is-dragging-block,
+.tiptap-editor h5.is-dragging-block,
+.tiptap-editor h6.is-dragging-block {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Text alignment classes */
+.text-align-left {
+  text-align: left;
+}
+
+.text-align-center {
+  text-align: center;
+}
+
+.text-align-right {
+  text-align: right;
+}
+
+/* Google Maps Pegman styling to match satellite toggle */
+.gm-svpc {
+  position: absolute !important;
+  inset: auto !important;
+  top: -4px !important;
+  left: 29.5px !important;
+  width: 21px !important;
+  height: 21px !important;
+  transform: none !important;
+  border-radius: 4px !important;
+  overflow: hidden !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1) !important;
+  border: 1px solid #e0e0e0 !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  transition: border-color 0.15s ease, background 0.15s ease !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.gm-svpc:hover {
+  border-color: #b7b7b7 !important;
+  background: #fff !important;
+}
+
+/* Scale down the Pegman icon inside the container */
+.gm-svpc img,
+.gm-svpc > div {
+  transform: scale(0.65) !important;
+  transform-origin: center center !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  margin-top: -50% !important;
+  margin-left: -50% !important;
+}
+
+/* Hide default Google Maps UI elements */
+.gm-style .gm-style-cc,
+.gm-fullscreen-control {
+  display: none !important;
+}
+
+/* Hide horizontal scrollbar on InfoWindow */
+.gm-style-iw-d {
+  overflow-x: hidden !important;
+}
+
+/* Scroll text animation for stop names on hover
+   Uses CSS variable --scroll-distance set by JavaScript
+   Scrolls at constant speed, pauses 2s at end */
+@keyframes scrollText {
+  0% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(var(--scroll-distance, -100px));
+  }
+  100% {
+    transform: translateX(var(--scroll-distance, -100px));
+  }
+}
+
+/* Fade scale animation for dropdowns and tooltips */
+@keyframes fadeScale {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Pure fade animation (no scale) for comment boxes */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Fade-in class for comment boxes becoming visible */
+.comment-box-fade-in {
+  animation: fadeIn 140ms cubic-bezier(0.4, 0.2, 0.2, 1) forwards;
+}
+
+/* Slide-in animation for mini comment icons when paragraph is moved */
+@keyframes miniIconSlideIn {
+  from {
+    transform: translateX(16px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Comment box fade in - pure opacity, no transform to avoid slide effect */
+@keyframes commentBoxFadeIn {
+  from {
+    transform: scale(0.95);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Fade scale for floating icons (scales from center) */
+@keyframes fadeScaleIcons {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -100%) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+  }
+}
+
+/* Toast fade in animation */
+@keyframes toastFadeIn {
+  0% { opacity: 0; transform: translateX(-50%) translateY(8px); }
+  8% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  85% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-4px); }
+}
+
+/* Copy Highlight tooltip fade scale */
+@keyframes fadeScaleTooltip {
+  from { opacity: 0; transform: translate(-50%, -100%) scale(0.95); }
+  to { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+}
+
+/* Simple tooltip fade in (no transform, just opacity) */
+@keyframes tooltipFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Mini comment icon fade in (delayed to wait for container transition) */
+@keyframes miniIconFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Copy Highlight text styling */
+/* textAppearance has higher priority (1000) so renders OUTSIDE copyHighlight:
+   <span data-ta-color style="color: #xxx"><span data-copy-highlight>text</span></span>
+   - Background is rendered via overlay for seamless appearance (no split corners)
+   - Text color: inherits from textAppearance */
+[data-copy-highlight] {
+  cursor: text;
+  padding: 0;
+  margin: 0;
+  font-size: 0.95em;
+  color: #888;
+  /* Background rendered via BackgroundOverlay - set transparent here */
+  background: transparent;
+  /* Position text above the background overlay */
+  position: relative;
+  z-index: 2;
+}
+/* When inside a textAppearance span with color, inherit that color */
+[data-ta-color] [data-copy-highlight],
+[style*="color"] [data-copy-highlight] {
+  color: inherit;
+}
+/* Hide textAppearance background when it contains copyHighlight - overlay renders it instead */
+[data-ta-bg]:has([data-copy-highlight]) {
+  background: transparent !important;
+}
+
+/* CopyBox textarea placeholder styling */
+.copybox-textarea::placeholder {
+  font-size: 12px;
+  color: #888;
+}
+
+/* Comment Anchor text styling - highlights inline text that has a comment attached */
+span[data-comment-anchor-id] {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  /* Yellow underline at bottom - always visible to indicate comment */
+  border-bottom: 2px solid rgba(234, 179, 8, 0.7);
+  /* Ensure proper box decoration for multi-line */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Comment anchor background via ::before to keep cursor in foreground */
+span[data-comment-anchor-id]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: rgba(255, 236, 153, 0.45);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Formelbox comment anchor: disable text highlight/underline; use right line only */
+.formelbox-wrapper[data-comment-anchor-id] {
+  border-bottom: none !important;
+  background: transparent !important;
+  z-index: auto !important;
+  isolation: auto !important;
+}
+.formelbox-wrapper[data-comment-anchor-id]::before {
+  content: none !important;
+}
+.formelbox-wrapper[data-comment-anchor-id][data-comment-hover="true"],
+.formelbox-wrapper[data-comment-anchor-id][data-comment-active="true"] {
+  border-bottom: none !important;
+  background: transparent !important;
+}
+
+/* TOC comment anchor: disable text highlight/underline; use right line only */
+.toc-wrapper[data-comment-anchor-id] {
+  border-bottom: none !important;
+  background: transparent !important;
+  z-index: auto !important;
+  isolation: auto !important;
+}
+.toc-wrapper[data-comment-anchor-id]::before {
+  content: none !important;
+}
+.toc-wrapper[data-comment-anchor-id][data-comment-hover="true"],
+.toc-wrapper[data-comment-anchor-id][data-comment-active="true"] {
+  border-bottom: none !important;
+  background: transparent !important;
+}
+
+/* CopyBox comment anchor: disable text highlight/underline; use right line only */
+.copybox-wrapper[data-comment-anchor-id] {
+  border-bottom: none !important;
+  background: transparent !important;
+  z-index: auto !important;
+  isolation: auto !important;
+}
+.copybox-wrapper[data-comment-anchor-id]::before {
+  content: none !important;
+}
+.copybox-wrapper[data-comment-anchor-id][data-comment-hover="true"],
+.copybox-wrapper[data-comment-anchor-id][data-comment-active="true"] {
+  border-bottom: none !important;
+  background: transparent !important;
+}
+
+/* Ensure caret blinks in comment anchor */
+.tiptap-editor [data-comment-anchor-id] {
+  caret-color: #2C2F2E !important;
+}
+
+/* When comment anchor is INSIDE a TextAppearance span (user changed bg color),
+   make the anchor transparent so only the user's color shows through.
+   NOTE: No !important here - JavaScript inline styles with !important will override this */
+[data-ta-bg] span[data-comment-anchor-id],
+[data-ta-bg] > span[data-comment-anchor-id] {
+  background-color: transparent;
+}
+
+/* But when hovering/active, show the yellow */
+[data-ta-bg] span[data-comment-anchor-id][data-comment-hover="true"],
+[data-ta-bg] > span[data-comment-anchor-id][data-comment-hover="true"],
+[data-ta-bg] span[data-comment-anchor-id][data-comment-active="true"],
+[data-ta-bg] > span[data-comment-anchor-id][data-comment-active="true"] {
+  background-color: rgba(253, 224, 71, 0.6) !important;
+}
+
+/* Comment anchor hover state - darker yellow (overrides user highlight) */
+span[data-comment-anchor-id][data-comment-hover="true"] {
+  background-color: rgba(253, 224, 71, 0.6) !important;
+  border-bottom-color: rgba(202, 138, 4, 0.85) !important;
+}
+
+/* Comment anchor active state */
+span[data-comment-anchor-id][data-comment-active="true"] {
+  background-color: rgba(250, 204, 21, 0.55) !important;
+  border-bottom-color: rgba(161, 98, 7, 0.9) !important;
+}
+
+/* Hide TextAppearance background when comment is hovered/active */
+[data-ta-hidden="true"] {
+  background-color: transparent !important;
+  background: none !important;
+}
+
+/* Also handle when TextAppearance attributes are on the SAME element as comment anchor */
+span[data-comment-anchor-id][data-comment-hover="true"][data-ta-bg] {
+  background-color: rgba(253, 224, 71, 0.5) !important;
+}
+span[data-comment-anchor-id][data-comment-hover="true"][data-ta-color] {
+  background-color: rgba(253, 224, 71, 0.5) !important;
+}
+
+/* Override background of nested spans on hover (if structure is nested) */
+span[data-comment-anchor-id][data-comment-hover="true"] [data-ta-bg] {
+  background-color: rgba(253, 224, 71, 0.5) !important;
+}
+
+/* Comment anchor active state (textarea open) - darkest yellow (overrides user highlight) */
+span[data-comment-anchor-id][data-comment-active="true"] {
+  background-color: rgba(250, 204, 21, 0.55) !important;
+  border-bottom-color: rgba(161, 98, 7, 0.9);
+}
+
+/* Also handle when TextAppearance attributes are on the SAME element as comment anchor */
+span[data-comment-anchor-id][data-comment-active="true"][data-ta-bg] {
+  background-color: rgba(250, 204, 21, 0.55) !important;
+}
+span[data-comment-anchor-id][data-comment-active="true"][data-ta-color] {
+  background-color: rgba(250, 204, 21, 0.55) !important;
+}
+
+/* Override background of nested spans on active (if structure is nested) */
+span[data-comment-anchor-id][data-comment-active="true"] [data-ta-bg] {
+  background-color: rgba(250, 204, 21, 0.55) !important;
+}
+
+/* Link input fade scale (centered over selection) */
+/* Only animate opacity - transform is set dynamically via JS for scroll tracking */
+@keyframes linkFadeScale {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Indent bounce animation - shows limit reached */
+@keyframes indentBounce {
+  0% { transform: translateX(0); }
+  20% { transform: translateX(4px); }
+  40% { transform: translateX(-2px); }
+  60% { transform: translateX(1px); }
+  80% { transform: translateX(0); }
+  100% { transform: translateX(0); }
+}
+
+/* Caption wiggle animation - shows max lines reached */
+@keyframes captionWiggle {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-3px); }
+  40% { transform: translateX(3px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+}
+
+/* Lava lamp blob animations */
+@keyframes lavaBlob1 {
+  0%, 100% {
+    transform: translate(0%, 0%) scale(1);
+    border-radius: 60% 40% 50% 50% / 50% 60% 40% 50%;
+  }
+  25% {
+    transform: translate(30%, 20%) scale(1.15);
+    border-radius: 50% 60% 40% 50% / 40% 50% 60% 50%;
+  }
+  50% {
+    transform: translate(10%, 40%) scale(0.9);
+    border-radius: 40% 50% 60% 50% / 60% 40% 50% 50%;
+  }
+  75% {
+    transform: translate(-15%, 15%) scale(1.1);
+    border-radius: 55% 45% 45% 55% / 45% 55% 45% 55%;
+  }
+}
+
+@keyframes lavaBlob2 {
+  0%, 100% {
+    transform: translate(0%, 0%) scale(1);
+    border-radius: 50% 60% 40% 50% / 40% 50% 60% 50%;
+  }
+  25% {
+    transform: translate(-25%, -15%) scale(1.1);
+    border-radius: 60% 40% 50% 50% / 50% 60% 40% 50%;
+  }
+  50% {
+    transform: translate(-10%, 25%) scale(1.2);
+    border-radius: 45% 55% 55% 45% / 55% 45% 55% 45%;
+  }
+  75% {
+    transform: translate(20%, 10%) scale(0.95);
+    border-radius: 40% 50% 60% 50% / 60% 40% 50% 50%;
+  }
+}
+
+@keyframes lavaBlob3 {
+  0%, 100% {
+    transform: translate(0%, 0%) scale(1.05);
+    border-radius: 40% 50% 60% 50% / 60% 40% 50% 50%;
+  }
+  25% {
+    transform: translate(20%, -20%) scale(1);
+    border-radius: 55% 45% 45% 55% / 45% 55% 45% 55%;
+  }
+  50% {
+    transform: translate(-20%, -10%) scale(1.15);
+    border-radius: 50% 60% 40% 50% / 40% 50% 60% 50%;
+  }
+  75% {
+    transform: translate(-5%, 20%) scale(0.95);
+    border-radius: 60% 40% 50% 50% / 50% 60% 40% 50%;
+  }
+}
+
+/* Floating Orbs animation - 12 individual orb paths */
+@keyframes floatOrb1 {
+  0%, 100% { transform: translate(10%, 20%); }
+  25% { transform: translate(80%, 15%); }
+  50% { transform: translate(70%, 75%); }
+  75% { transform: translate(20%, 65%); }
+}
+@keyframes floatOrb2 {
+  0%, 100% { transform: translate(85%, 30%); }
+  25% { transform: translate(25%, 70%); }
+  50% { transform: translate(15%, 25%); }
+  75% { transform: translate(75%, 55%); }
+}
+@keyframes floatOrb3 {
+  0%, 100% { transform: translate(50%, 10%); }
+  25% { transform: translate(90%, 50%); }
+  50% { transform: translate(40%, 85%); }
+  75% { transform: translate(5%, 40%); }
+}
+@keyframes floatOrb4 {
+  0%, 100% { transform: translate(20%, 80%); }
+  25% { transform: translate(60%, 20%); }
+  50% { transform: translate(85%, 60%); }
+  75% { transform: translate(35%, 90%); }
+}
+@keyframes floatOrb5 {
+  0%, 100% { transform: translate(70%, 5%); }
+  25% { transform: translate(10%, 45%); }
+  50% { transform: translate(55%, 90%); }
+  75% { transform: translate(90%, 35%); }
+}
+@keyframes floatOrb6 {
+  0%, 100% { transform: translate(5%, 55%); }
+  25% { transform: translate(45%, 5%); }
+  50% { transform: translate(95%, 45%); }
+  75% { transform: translate(50%, 80%); }
+}
+@keyframes floatOrb7 {
+  0%, 100% { transform: translate(40%, 30%); }
+  25% { transform: translate(75%, 85%); }
+  50% { transform: translate(20%, 50%); }
+  75% { transform: translate(85%, 15%); }
+}
+@keyframes floatOrb8 {
+  0%, 100% { transform: translate(95%, 70%); }
+  25% { transform: translate(30%, 10%); }
+  50% { transform: translate(10%, 80%); }
+  75% { transform: translate(65%, 40%); }
+}
+@keyframes floatOrb9 {
+  0%, 100% { transform: translate(30%, 95%); }
+  25% { transform: translate(80%, 40%); }
+  50% { transform: translate(45%, 15%); }
+  75% { transform: translate(10%, 70%); }
+}
+@keyframes floatOrb10 {
+  0%, 100% { transform: translate(65%, 60%); }
+  25% { transform: translate(15%, 85%); }
+  50% { transform: translate(75%, 20%); }
+  75% { transform: translate(40%, 50%); }
+}
+@keyframes floatOrb11 {
+  0%, 100% { transform: translate(55%, 45%); }
+  25% { transform: translate(5%, 25%); }
+  50% { transform: translate(60%, 70%); }
+  75% { transform: translate(95%, 55%); }
+}
+@keyframes floatOrb12 {
+  0%, 100% { transform: translate(25%, 35%); }
+  25% { transform: translate(70%, 65%); }
+  50% { transform: translate(35%, 5%); }
+  75% { transform: translate(80%, 90%); }
+}
+@keyframes floatOrb13 {
+  0%, 100% { transform: translate(15%, 50%); }
+  25% { transform: translate(55%, 10%); }
+  50% { transform: translate(85%, 55%); }
+  75% { transform: translate(45%, 85%); }
+}
+@keyframes floatOrb14 {
+  0%, 100% { transform: translate(75%, 15%); }
+  25% { transform: translate(25%, 60%); }
+  50% { transform: translate(65%, 90%); }
+  75% { transform: translate(90%, 40%); }
+}
+@keyframes floatOrb15 {
+  0%, 100% { transform: translate(40%, 70%); }
+  25% { transform: translate(85%, 30%); }
+  50% { transform: translate(20%, 15%); }
+  75% { transform: translate(60%, 55%); }
+}
+@keyframes floatOrb16 {
+  0%, 100% { transform: translate(90%, 85%); }
+  25% { transform: translate(35%, 45%); }
+  50% { transform: translate(10%, 20%); }
+  75% { transform: translate(70%, 75%); }
+}
+@keyframes floatOrb17 {
+  0%, 100% { transform: translate(5%, 30%); }
+  25% { transform: translate(50%, 80%); }
+  50% { transform: translate(80%, 35%); }
+  75% { transform: translate(30%, 5%); }
+}
+@keyframes floatOrb18 {
+  0%, 100% { transform: translate(60%, 45%); }
+  25% { transform: translate(15%, 15%); }
+  50% { transform: translate(45%, 75%); }
+  75% { transform: translate(85%, 60%); }
+}
+
+/* Shimmer sweep animation */
+@keyframes shimmerMove {
+  0% { background-position: 100% 0; }
+  40% { background-position: 0% 0; }
+  60% { background-position: 0% 0; }
+  100% { background-position: 100% 0; }
+}
+
+/* Inline AI: 'Arbeitet' shine (uses shimmerMove) */
+.ai-inline-arbeitet-shine {
+  color: #b7b7b7;
+}
+
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  .ai-inline-arbeitet-shine {
+    background-image: linear-gradient(90deg, #b7b7b7 0%, #e0e0e0 50%, #b7b7b7 100%);
+    background-size: 220% 100%;
+    animation: shimmerMove 1.35s ease-in-out infinite;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* Breathe pulse animation - Apple-style smooth breathing */
+@keyframes breathePulse {
+  0%, 100% {
+    background-size: 100% 100%, 100% 100%;
+    background-position: 50% 50%, 45% 55%;
+  }
+  50% {
+    background-size: 130% 130%, 110% 110%;
+    background-position: 50% 48%, 48% 52%;
+  }
+}
+
+/* Breathe preview - small floating orb effect for preview icons */
+@keyframes breathePulsePreview {
+  0%, 100% {
+    background-position: 20% 30%;
+    background-size: 60% 60%;
+  }
+  33% {
+    background-position: 70% 25%;
+    background-size: 50% 50%;
+  }
+  66% {
+    background-position: 50% 70%;
+    background-size: 55% 55%;
+  }
+}
+
+/* Drift animation - color shift */
+@keyframes driftMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Drift preview - faster for small icons */
+@keyframes driftMovePreview {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Tooltip instant fade in */
+@keyframes tooltipFadeIn {
+  to { opacity: 1; }
+}
+
+/* Bounce animation for file drag */
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* Text pulse effect - smooth opacity animation (synchronized via CSS custom property) */
+@property --pulse-opacity {
+  syntax: '<number>';
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --pulse-scale {
+  syntax: '<number>';
+  initial-value: 1;
+  inherits: true;
+}
+
+/* Rainbow effect - synchronized via CSS custom property */
+@property --rainbow-position {
+  syntax: '<percentage>';
+  initial-value: 0%;
+  inherits: true;
+}
+
+/* Shake effect - synchronized via CSS custom property */
+@property --shake-offset {
+  syntax: '<length>';
+  initial-value: 0px;
+  inherits: true;
+}
+
+:root {
+  animation:
+    pulseOpacityRoot 2s ease-in-out infinite,
+    pulseScaleRoot 2s cubic-bezier(0.4, 0, 0.2, 1) infinite,
+    rainbowRoot 10s linear infinite,
+    shakeRoot 2s ease-in-out infinite;
+}
+
+@keyframes shakeRoot {
+  0%, 85%, 100% { --shake-offset: 0px; }
+  87%, 91%, 95% { --shake-offset: -1px; }
+  89%, 93%, 97% { --shake-offset: 1px; }
+}
+
+@keyframes pulseOpacityRoot {
+  0%, 100% { --pulse-opacity: 1; }
+  50% { --pulse-opacity: 0; }
+}
+
+/* Skeleton loading pulse */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* Effect preview animations for toolbar icons */
+@keyframes pulsePreview {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes rainbowPreview {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes shakePreview {
+  0%, 85%, 100% { left: 0; }
+  87%, 91%, 95% { left: -1px; }
+  89%, 93%, 97% { left: 1px; }
+}
+
+/* Toolbar icon effect animations */
+.toolbar-icon-pulse {
+  animation: toolbarIconPulse 2s ease-in-out infinite;
+}
+
+.toolbar-icon-shake {
+  animation: toolbarIconShake 2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes toolbarIconPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+@keyframes toolbarIconShake {
+  0%, 85%, 100% { transform: translateX(0); }
+  87%, 91%, 95% { transform: translateX(-0.5px); }
+  89%, 93%, 97% { transform: translateX(0.5px); }
+}
+
+@keyframes tocButtonNudgeCollapse {
+  0% { transform: translateX(0); }
+  45% { transform: translateX(-3px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes tocButtonNudgeExpand {
+  0% { transform: translateX(0); }
+  45% { transform: translateX(3px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes tocPeekIn {
+  from {
+    margin-left: -18px;
+  }
+  to {
+    margin-left: 0;
+  }
+}
+
+@keyframes pulseScaleRoot {
+  0%, 100% { --pulse-scale: 1; }
+  50% { --pulse-scale: 1.025; }
+}
+
+@keyframes rainbowRoot {
+  0% { --rainbow-position: 0%; }
+  100% { --rainbow-position: 200%; }
+}
+
+[data-ta-effect="pulse"] {
+  opacity: var(--pulse-opacity);
+}
+
+/* Rainbow text effect - uses synchronized CSS custom property */
+/* Background color is preserved via --ta-bg-color custom property */
+[data-ta-effect="rainbow"] {
+  background: linear-gradient(
+    90deg,
+    #ff6b6b, #feca57, #48dbfb, #ff9ff3, #54a0ff, #5f27cd,
+    #ff6b6b, #feca57, #48dbfb, #ff9ff3, #54a0ff, #5f27cd,
+    #ff6b6b
+  ) !important;
+  background-size: 200% 100% !important;
+  background-position: var(--rainbow-position) 50% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+}
+
+/* Background color highlight */
+[data-ta-bg]:not([data-ta-effect="rainbow"]) {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Rainbow with background color - render bg via ::before pseudo-element */
+[data-ta-effect="rainbow"][data-ta-bg] {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-ta-effect="rainbow"][data-ta-bg]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--ta-bg-color);
+  z-index: -1;
+  border-radius: 2px;
+}
+
+/* Shake text effect - synchronized via CSS custom property */
+[data-ta-effect="shake"] {
+  position: relative;
+  left: var(--shake-offset);
+}
+
+/* Selection pulse animation for FileManager */
+@keyframes selectionPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(44, 47, 46, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(44, 47, 46, 0.08);
+  }
+}
+
+/* Delete fly-out animation for FileManager */
+@keyframes deleteFlyOut {
+  0% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(0.8) rotate(-5deg) translateY(-20px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-15deg) translateY(-80px) translateX(40px);
+  }
+}
+
+/* Bulk toolbar fade-in animation (with translateX for centering) */
+@keyframes bulkToolbarFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(10px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+/* FileManager – Scrollbar nur bei Bedarf anzeigen */
+.filemanager-scroll-area {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.filemanager-scroll-area::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.filemanager-scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.filemanager-scroll-area::-webkit-scrollbar-thumb {
+  background-color: transparent;
+}
+
+/* CodeBox – thin scrollbar like FileManager */
+.codebox-scroll-area {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.codebox-scroll-area::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.codebox-scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.codebox-scroll-area::-webkit-scrollbar-thumb {
+  background-color: transparent;
+}
+
+.codebox-scroll-area:hover::-webkit-scrollbar-thumb {
+  background-color: transparent;
+}
+
+.title-picker-scroll-area,
+.title-background-library-scroll-area {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.title-picker-scroll-area::-webkit-scrollbar,
+.title-background-library-scroll-area::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.title-picker-scroll-area::-webkit-scrollbar-track,
+.title-background-library-scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.title-picker-scroll-area::-webkit-scrollbar-thumb,
+.title-background-library-scroll-area::-webkit-scrollbar-thumb {
+  background-color: transparent;
+}
+
+.title-icon-dropdown-scroll-area {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.title-icon-dropdown-scroll-area::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+
+.title-icon-dropdown-scroll-area::-webkit-scrollbar-track,
+.title-icon-dropdown-scroll-area::-webkit-scrollbar-thumb {
+  background: transparent !important;
+}
+
+.codebox-language-dropdown-scroll-area {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.codebox-language-dropdown-scroll-area::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.codebox-language-dropdown-scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.codebox-language-dropdown-scroll-area::-webkit-scrollbar-thumb {
+  background-color: transparent;
+}
+
+/* Custom slider thumb styling for FileManager settings */
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #2C2F2E;
+  cursor: pointer;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+}
+
+input[type="range"]::-webkit-slider-thumb:active {
+  transform: scale(0.95);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #2C2F2E;
+  cursor: pointer;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="range"]::-moz-range-thumb:hover {
+  transform: scale(1.1);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+}
+
+/* Formelbox – Thin horizontal scrollbar */
+.formelbox-preview-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.formelbox-preview-scroll:hover {
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+}
+
+.formelbox-preview-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.formelbox-preview-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.formelbox-preview-scroll::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 3px;
+}
+
+.formelbox-preview-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.2);
+}
+
+/* Formelbox scroll overlay - scrollbar in padding space */
+.formelbox-scroll-overlay {
+  padding-bottom: 6px;
+  margin-bottom: -6px;
+}
+
+.formelbox-scroll-overlay[data-has-overflow='true'] {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+}
+
+.formelbox-scroll-overlay[data-has-overflow='false'] {
+  scrollbar-width: none;
+}
+
+.formelbox-scroll-overlay::-webkit-scrollbar {
+  height: 0;
+  background: transparent;
+}
+
+.formelbox-scroll-overlay[data-has-overflow='true']::-webkit-scrollbar {
+  height: 6px;
+  background: transparent;
+}
+
+.formelbox-scroll-overlay::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.formelbox-scroll-overlay::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.15);
+  border-radius: 3px;
+}
+
+.formelbox-scroll-overlay:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.25);
+}
+
+/* Formelbox preview scroll - scrollbar below content, no shift */
+.formelbox-preview-scroll {
+  white-space: nowrap;
+  scrollbar-gutter: stable;
+}
+
+.formelbox-preview-scroll[data-has-overflow='true'] {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+}
+
+.formelbox-preview-scroll[data-has-overflow='false'] {
+  scrollbar-width: none;
+}
+
+.formelbox-preview-scroll::-webkit-scrollbar {
+  height: 0;
+  background: transparent;
+}
+
+.formelbox-preview-scroll[data-has-overflow='true']::-webkit-scrollbar {
+  height: 6px;
+  background: transparent;
+}
+
+.formelbox-preview-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.formelbox-preview-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.15);
+  border-radius: 3px;
+}
+
+.formelbox-preview-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.25);
+}
+
+.margin-toc-scroll-area {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.margin-toc-scroll-area::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.margin-toc-scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.margin-toc-scroll-area::-webkit-scrollbar-thumb {
+  background-color: transparent;
+}
+
+.toc-heading-item:hover {
+  background: rgba(0, 0, 0, 0.04) !important;
+}
+
+.formelbox-preview-scroll .katex,
+.formelbox-preview-scroll .katex-html,
+.formelbox-preview-scroll .katex-html > .base {
+  white-space: nowrap;
+  display: inline-block;
+}
+
+/* Formelbox input – Thin horizontal scrollbar overlay */
+.formelbox-input-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.formelbox-input-scroll:hover {
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+}
+
+.formelbox-input-scroll::-webkit-scrollbar {
+  height: 0;
+  width: 0;
+  background: transparent;
+}
+
+.formelbox-input-scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+
+/* Formelbox symbols dropdown – Always visible thin scrollbar */
+.formelbox-symbols-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+}
+
+.formelbox-symbols-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.formelbox-symbols-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.formelbox-symbols-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.15);
+  border-radius: 3px;
+}
+
+.formelbox-symbols-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.25);
+}
+
+/* Formelbox final view – thin horizontal scrollbar */
+.formelbox-preview-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+}
+
+.formelbox-preview-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.formelbox-preview-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.formelbox-preview-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.15);
+  border-radius: 3px;
+}
+
+.formelbox-preview-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.25);
+}

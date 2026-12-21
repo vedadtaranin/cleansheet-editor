@@ -1,0 +1,115 @@
+:where(.full-sheet, body:has(.full-sheet) > :not(#root))
+  :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.full-sheet {
+  position: relative;
+  min-height: 60vh;
+  line-height: 1.5;
+  font-weight: 400;
+}
+.full-sheet :where(svg) {
+  display: block;
+}
+.full-sheet .tiptap-editor {
+  padding: 0;
+  display: flex;
+}
+.full-sheet .tiptap-editor :is(h1, h2, h3, h4, h5, h6, h7, p) {
+  scroll-margin-top: 85px;
+  margin: 0;
+}
+.full-sheet .tiptap-editor .cs-heading {
+  margin-top: 10px;
+}
+.full-sheet .tiptap-editor .cs-heading:first-child {
+  margin-top: 0;
+}
+.full-sheet .tiptap-editor a {
+  color: inherit;
+}
+.full-sheet input,
+.full-sheet textarea {
+  min-width: 0;
+}
+#icons-container {
+  position: absolute;
+  left: calc(100% + 15px);
+  width: min(270px, calc((100vw - 100%) / 2 - 22px));
+  top: 0;
+  bottom: 0;
+}
+main:has(.full-sheet) {
+  position: relative;
+}
+.margin-outline {
+  position: absolute;
+  right: calc(100% + 42px);
+  width: calc((100vw - 100%) / 2 - 48px);
+  top: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+.small-outline {
+  display: none;
+}
+@media (max-width: 1040px) {
+  .margin-outline {
+    display: none;
+  }
+  .small-outline {
+    display: contents;
+  }
+}
+.table-wrapper {
+  font-size: 14px;
+}
+.table-tools {
+  display: flex;
+  justify-content: space-between;
+  color: #666;
+  font-size: 12px;
+}
+.table-tools button {
+  cursor: pointer;
+  padding: 0 6px;
+}
+
+.full-sheet .insert-widget.at-heading {
+  left: -52px;
+}
+@media (max-width: 1040px) {
+  .full-sheet .insert-widget.at-heading {
+    left: -32px;
+  }
+  .full-sheet .tiptap-editor .cs-heading {
+    margin-left: 24px;
+  }
+}
+.full-sheet dialog form {
+  display: grid;
+  gap: 12px;
+}
+.full-sheet dialog textarea {
+  min-height: 180px;
+  padding: 10px;
+  border: 1px solid #ddd;
+}
+.full-sheet dialog button {
+  justify-self: end;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #292b2e;
+  color: white;
+  cursor: pointer;
+}
+/* A selection can still be active while the user browses block choices. */
+body:has(.insert-widget .widget-list) [data-toolbar-visible="true"] {
+  visibility: hidden;
+  pointer-events: none;
+}

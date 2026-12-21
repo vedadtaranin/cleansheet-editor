@@ -85,19 +85,19 @@
     background: #e4e9f2;
   }
 }
-.tiptap :is(h1, h2, h3, h4, h5, h6, [data-cs-level]) {
+.tiptap:where(:not(.tiptap-editor)) :is(h1, h2, h3, h4, h5, h6, [data-cs-level]) {
   scroll-margin-top: 94px;
 }
-.tiptap :is(h2, h3) {
+.tiptap:where(:not(.tiptap-editor)) :is(h2, h3) {
   font-weight: 400;
   line-height: 1.2;
   letter-spacing: -0.03em;
   margin: 1.6em 0 0.55em;
 }
-.tiptap h2 {
+.tiptap:where(:not(.tiptap-editor)) h2 {
   font-size: 1.64em;
 }
-.tiptap h3 {
+.tiptap:where(:not(.tiptap-editor)) h3 {
   font-size: 1.27em;
   font-style: italic;
 }
@@ -199,7 +199,7 @@ article {
 .writing {
   position: relative;
 }
-.tiptap {
+.tiptap:where(:not(.tiptap-editor)) {
   padding: 0 0 34px;
   display: flow-root;
 }
@@ -405,7 +405,48 @@ article {
   position: absolute;
   left: 14px;
 }
-.tiptap hr {
+.tiptap:where(:not(.tiptap-editor)) hr {
   border: 0;
   border-top: 1px solid #ddd;
+}
+.insert-widget {
+  display: flex;
+  left: -32px;
+  color: #999;
+}
+.insert-widget .move-block {
+  position: absolute;
+  right: 100%;
+  cursor: grab;
+}
+.insert-widget.flipped .widget-list {
+  top: auto;
+  bottom: 29px;
+  transform-origin: bottom left;
+}
+.insert-widget.flipped .widget-list:before {
+  top: auto;
+  bottom: -4px;
+}
+.insert-widget .widget-list {
+  width: 181px;
+  max-height: min(350px, 48vh);
+  overflow-y: auto;
+  background: #ffffffef;
+}
+.insert-widget .new-format {
+  display: flex;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #eee;
+}
+.insert-widget .new-format button {
+  padding: 6px;
+}
+.insert-widget .widget-list button {
+  line-height: 18px;
+}
+@media (max-width: 1040px) {
+  .insert-widget .move-block {
+    display: none;
+  }
 }

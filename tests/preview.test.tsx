@@ -80,7 +80,7 @@ describe("journal demo", () => {
     expect(read).not.toHaveBeenCalled();
   });
   it.each(["fileManager", "callout", "horizontalRule", "codeBlock"])(
-    "inserts %s only on a blank line and supports undo",
+    "inserts %s after text and on a blank line and supports undo",
     (type) => {
       const editor = new Editor({
         extensions: [StarterKit, ...widgetExtensions],
@@ -89,6 +89,8 @@ describe("journal demo", () => {
       try {
         insertWidget(editor, 0, type);
         expect(editor.state.doc.firstChild?.textContent).toBe("Text");
+        expect(editor.state.doc.child(1).type.name).toBe(type);
+        editor.commands.undo();
         insertWidget(editor, 6, type);
         expect(editor.state.doc.child(1).type.name).toBe(type);
         expect(editor.state.doc.lastChild?.type.name).toBe("paragraph");

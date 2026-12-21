@@ -2,7 +2,12 @@ import { Widgets, widgetExtensions } from "./Widgets";
 import { useNotes } from "./Notes";
 import "katex/dist/katex.min.css";
 import { createRoot } from "react-dom/client";
-import { useEditor, EditorContent, useEditorState } from "@tiptap/react";
+import {
+  type Editor,
+  useEditor,
+  EditorContent,
+  useEditorState,
+} from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import {
   Undo2,
@@ -12,7 +17,7 @@ import {
   MousePointer2,
 } from "lucide-react";
 import { CleanSheetToolbar, cleanSheetExtensions } from "../src";
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import { Cover } from "./Cover";
 import { Contents } from "./Contents";
 import "@fontsource-variable/inter/index.css";
@@ -49,29 +54,11 @@ const content = `
 <p>I sent Dad all three prints. The one of the boots is still on his fridge.</p>`;
 const start = content.split("</p>")[0].split("<p>")[1].length + 4;
 const range = { from: start, to: start + "For a few minutes".length };
+const full = !new URLSearchParams(location.search).has("toolbar");
+const CompleteEditor = lazy(() => import("./CompleteEditor"));
 function Demo() {
-  const notes = useNotes();
   const [version, reset] = useState(0);
-  const editor = useEditor({
-    extensions: [
-      StarterKit.configure({ link: { openOnClick: false } }),
-      ...cleanSheetExtensions,
-      ...widgetExtensions,
-    ],
-    content,
-    editorProps: {
-      attributes: {
-        "aria-label": "Editable travel journal",
-        role: "textbox",
-        "aria-multiline": "true",
-        spellcheck: "false",
-      },
-    },
-    onCreate: ({ editor: e }) => {
-      e.commands.setTextSelection(range);
-      e.view.focus();
-    },
-  });
+  const [editor, setEditor] = useState<Editor | null>(null);
   const state = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -89,7 +76,7 @@ function Demo() {
         <section className="controls">
           <div>
             <MousePointer2 size={17} />
-            Select text or use + on an empty line
+            Select text or use + beside a line
           </div>
           <nav aria-label="Editor controls">
             <button
@@ -113,17 +100,9 @@ function Demo() {
               title="Reset example"
               aria-label="Reset example"
               onClick={() => {
-                if (editor) {
-                  notes.reset();
-                  reset((n) => n + 1);
-                  window.scrollTo(0, 0);
-                  editor
-                    .chain()
-                    .setContent(content)
-                    .setTextSelection(range)
-                    .run();
-                  editor.view.focus();
-                }
+                setEditor(null);
+                reset((n) => n + 1);
+                window.scrollTo(0, 0);
               }}
             >
               <RotateCcw />
@@ -137,27 +116,63 @@ function Demo() {
       </header>
       <Cover key={version} editor={editor} />
       <main>
-        <Contents key={version} editor={editor} />
-        <div className="document">
-          <article data-cs-toolbar-bounds="">
-            <div className="writing">
-              <EditorContent editor={editor} />
-              {editor && <Widgets editor={editor} />}
-            </div>
-            <CleanSheetToolbar editor={editor} {...notes.buttons} />
-            {notes.notes}
-          </article>
-          <footer>
-            <span>
-              By <a href="https://github.com/vedadtaranin">Vedad Taranin</a>,
-              founder of <a href="https://familystories.love/">FamilyStories</a>
-            </span>
-            <a href={repo + "#installation"}>
-              Use in your project <ArrowUpRight size={14} />
-            </a>
-          </footer>
-        </div>
+        {full ? (
+          <Suspense fallback={<div role="status">Opening editor…</div>}>
+            <CompleteEditor key={version} ready={setEditor} content={content} />
+          </Suspense>
+        ) : (
+          <LibraryDemo key={version} ready={setEditor} />
+        )}
+        <footer>
+          <span>
+            By <a href="https://github.com/vedadtaranin">Vedad Taranin</a>,
+            founder of <a href="https://familystories.love/">FamilyStories</a>
+          </span>
+          <a href={repo + "#installation"}>
+            Use in your project <ArrowUpRight size={14} />
+          </a>
+        </footer>
       </main>
+    </>
+  );
+}
+function LibraryDemo({ ready }: { ready: (editor: Editor | null) => void }) {
+  const notes = useNotes();
+
+  const editor = useEditor({
+    extensions: [
+      StarterKit.configure({ link: { openOnClick: false } }),
+      ...cleanSheetExtensions,
+      ...widgetExtensions,
+    ],
+    content,
+    editorProps: {
+      attributes: {
+        "aria-label": "Editable travel journal",
+        role: "textbox",
+        "aria-multiline": "true",
+        spellcheck: "false",
+      },
+    },
+    onCreate: ({ editor: e }) => {
+      e.commands.setTextSelection(range);
+      e.view.focus();
+      ready(e);
+    },
+  });
+  return (
+    <>
+      <Contents editor={editor} />
+      <div className="document">
+        <article data-cs-toolbar-bounds="">
+          <div className="writing">
+            <EditorContent editor={editor} />
+            {editor && <Widgets editor={editor} />}
+          </div>
+          <CleanSheetToolbar editor={editor} {...notes.buttons} />
+          {notes.notes}
+        </article>
+      </div>
     </>
   );
 }

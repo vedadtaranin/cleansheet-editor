@@ -1,18 +1,37 @@
-# CleanSheet Toolbar
+# CleanSheet Editor and Toolbar
 
 Select a sentence, change its style, then turn the paragraph into a quote. The toolbar follows the selection and keeps it active between actions.
 
 **[Try the editable demo](https://cleansheet-toolbar.vercel.app/)** · [Installation](#installation) · [MIT](LICENSE)
 
-A standalone React component adapted from the CleanSheet editor for Tiptap 3. The demo starts with a selected phrase. Hover over the text style button to open the block menu or the multicolored **A** to change the selection. Use **Reset** to start over. Edits stay in the current page and disappear on reload.
+An open-source React editor built on Tiptap 3, with a standalone toolbar for existing projects. The demo starts with a selected phrase. Hover over the text style button to open the block menu or the multicolored **A** to change the selection. Use **Reset** to start over. Edits stay in the current page and disappear on reload.
 
-## CleanSheet UI preview
+## Full editor
 
-In the [interactive journal](https://cleansheet-toolbar.vercel.app/), hover over the [banner](demo/Cover.tsx) and choose **Choose image** to try a print, gradient or local photo. Use **Reposition** to drag and zoom. Click the mountain beside the title to explore emoji, skin tones and icons. Edit a heading to update the [table of contents](demo/Contents.tsx).
+Clone this repository to run the full [editor](demo/CompleteEditor.tsx) with its [extensions](demo/editor/app/page.components/Editor/tiptap/TipTapEditor.tsx), [toolbar](demo/editor/app/page.components/Editor/custom/Toolbar.tsx) and [widgets](demo/editor/app/widgets).
 
-Hover over or click **+** on an empty line to open the [widget menu](demo/Widgets.tsx). Try the blank line below the first quote. Insert a callout, divider, code block or the [CleanSheet file manager](demo/FileManager/FileManager.tsx). Create folders, drag files between them, apply colors and tags, switch between grid and list views or download folders as ZIP archives. Right-click a file or folder to rename it. Office files can be downloaded without sending them to an external viewer. Files and cover photos stay in browser memory and disappear on reload. The emoji skin tone preference uses local storage.
+```sh
+git clone https://github.com/vedadtaranin/cleansheet-toolbar.git
+cd cleansheet-toolbar
+npm ci
+npm run dev
+```
 
-These companion components live in the demo source. The published v0.2.1 package still exports the toolbar and editor extensions.
+Move the pointer across the text or use the arrow keys. The **+** follows the line. On a blank paragraph the new block takes its place. On a paragraph with text it goes underneath. Use the grip for block actions and dragging.
+
+- Insert a file manager, table, countdown, callout, divider, table of contents, syntax-highlighted code box, formula box or one-click copy box.
+- Try headings with collapsible sections, nested numbered lists, checklists, bullet points and quotes. Select text for formatting, effects, links, comments and subpage references.
+- Subpages open as temporary notes. Files, document changes and comments are local to the demo. There are no accounts, hosted projects, media embeds or travel planner. The optional [writing assistant adapter](demo/editor/app/page.components/Editor/custom/AITextImprovement/provider.ts) has no provider in the demo.
+
+Run `npm test` for the test suite and `npm run build` for the library and demo. See [editor notices](public/Editor-NOTICES.txt) for additional credits.
+
+## Try the journal
+
+In the [interactive journal](https://cleansheet-toolbar.vercel.app/), hover over the [banner](demo/Cover.tsx) and choose **Choose image** to try a print, gradient or local photo. Use **Reposition** to drag and zoom. Click the mountain beside the title to explore emoji, skin tones and icons. Edit a heading to update the [table of contents](demo/editor/app/widgets/MarginTOC).
+
+Try the blank line below the first quote. Open the [widget menu](demo/Widgets.tsx) and insert the [CleanSheet file manager](demo/FileManager/FileManager.tsx). Create folders, drag files between them, apply colors and tags, switch between grid and list views or download folders as ZIP archives. Right-click a file or folder to rename it. Office files can be downloaded without sending them to an external viewer. Files and cover photos stay in browser memory and disappear on reload. Recent colors and emoji skin tone preferences use local storage.
+
+The [standalone toolbar demo](https://cleansheet-toolbar.vercel.app/?toolbar) uses the smaller v0.2.1 library. The installation instructions below cover that library. The full editor and widgets are available in the repository source.
 
 ## Installation
 

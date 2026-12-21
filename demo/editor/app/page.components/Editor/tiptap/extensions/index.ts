@@ -1,0 +1,6 @@
+export { OutlineParagraph, clampLevel } from './OutlineParagraph'
+export type { OutlineKind, OutlineLevel } from './OutlineParagraph'
+export { OutlineBehavior } from './OutlineBehavior'
+export { TextAppearance } from './TextAppearance'
+export type { TextEffectId, TextAppearanceAttrs } from './TextAppearance'
+export { SoftIndent } from './SoftIndent'

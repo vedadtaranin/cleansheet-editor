@@ -109,7 +109,7 @@ article {
   height: clamp(144px, 20vw, 184px);
   display: block;
 }
-.tiptap {
+.tiptap:where(:not(.tiptap-editor)) {
   padding: 42px 10% 66px;
   outline: none;
   font:
@@ -119,55 +119,55 @@ article {
   overflow-wrap: anywhere;
   min-height: 330px;
 }
-.tiptap > :first-child {
+.tiptap:where(:not(.tiptap-editor)) > :first-child {
   margin-top: 0;
 }
-.tiptap h1 {
+.tiptap:where(:not(.tiptap-editor)) h1 {
   font-size: clamp(32px, 5vw, 50px);
   font-weight: 400;
   line-height: 1.16;
   letter-spacing: -0.045em;
   margin-bottom: 22px;
 }
-.tiptap p {
+.tiptap:where(:not(.tiptap-editor)) p {
   margin: 0 0 1em;
 }
-.tiptap blockquote {
+.tiptap:where(:not(.tiptap-editor)) blockquote {
   margin: 1.25em 0;
   border-left: 3px solid #89a9ed;
   color: #475b80;
   font-style: italic;
   padding-left: 1em;
 }
-.tiptap ul,
-.tiptap ol {
+.tiptap:where(:not(.tiptap-editor)) ul,
+.tiptap:where(:not(.tiptap-editor)) ol {
   padding-left: 1.3em;
 }
-.tiptap li p {
+.tiptap:where(:not(.tiptap-editor)) li p {
   margin: 0;
 }
-.tiptap ul[data-type="taskList"] {
+.tiptap:where(:not(.tiptap-editor)) ul[data-type="taskList"] {
   padding: 0;
 }
-.tiptap ul[data-type="taskList"] li {
+.tiptap:where(:not(.tiptap-editor)) ul[data-type="taskList"] li {
   display: flex;
   gap: 0.5em;
 }
-.tiptap pre {
+.tiptap:where(:not(.tiptap-editor)) pre {
   background: #edf1f9;
   padding: 14px;
   white-space: pre-wrap;
 }
-.tiptap code {
+.tiptap:where(:not(.tiptap-editor)) code {
   font-size: 0.84em;
   background: #edf1f9;
 }
-.tiptap a {
+.tiptap:where(:not(.tiptap-editor)) a {
   color: #365cc0;
   text-decoration: underline;
 }
-.tiptap ::selection,
-.tiptap::selection {
+.tiptap:where(:not(.tiptap-editor)) ::selection,
+.tiptap:where(:not(.tiptap-editor))::selection {
   background: #ccdeff;
 }
 footer {
@@ -206,7 +206,7 @@ footer span a {
   nav button {
     padding: 6px;
   }
-  .tiptap {
+  .tiptap:where(:not(.tiptap-editor)) {
     padding: 30px 7% 42px;
   }
   .land {

@@ -1,42 +1,12 @@
 "use client";
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { posToDOMRect, type Editor } from "@tiptap/core";
-import { TextSelection } from "@tiptap/pm/state";
+import type { Editor } from "@tiptap/core";
 import type {} from "@tiptap/starter-kit";
-import {
-  useFloating,
-  offset,
-  flip,
-  shift,
-  autoUpdate,
-  hide,
-} from "@floating-ui/react-dom";
-import {
-  Bold,
-  Italic,
-  Underline,
-  Strikethrough,
-  ChevronDown,
-  AlignLeft,
-  AlignRight,
-  AlignCenter,
-  AlignJustify,
-  List,
-  ListOrdered,
-  ListTodo,
-  Quote,
-  Code,
-  SquareCode,
-  Link2,
-  Unlink,
-  Check,
-  Smile,
-  Ellipsis,
-  RemoveFormatting,
-  Type,
-  Pilcrow,
-} from "lucide-react";
+import { useSelection } from "./position.js";
+import { icons, ColorIcon, BlockIcon, type Quick } from "./icons.js";
+import { Format, currentKind } from "./Format.js";
+import { Colors } from "./Colors.js";
 export { cleanSheetExtensions } from "./extensions.js";
 type Feature =
   | "headings"
@@ -53,37 +23,11 @@ type Action = { label: string; icon: ReactNode; run: (editor: Editor) => void };
 export type CleanSheetToolbarProps = {
   editor: Editor | null;
   actions?: Action[];
+  onComment?: (editor: Editor) => void;
+  onPage?: (editor: Editor) => void;
+  onWrite?: (editor: Editor) => void;
 } & Partial<Record<Feature, boolean>>;
 type Panel = "Format" | "Appearance" | "Alignment" | "Link" | "More";
-const middleware = [
-  offset(10),
-  flip({ padding: 8 }),
-  shift({ padding: 8 }),
-  hide(),
-];
-const floating = {
-  strategy: "fixed" as const,
-  middleware,
-  whileElementsMounted: autoUpdate,
-};
-const inks = [
-  "#222936",
-  "#617182",
-  "#a13b50",
-  "#c26311",
-  "#157451",
-  "#2958c5",
-  "#7443b5",
-];
-const washes = [
-  "#e3e7ed",
-  "#ffdfdf",
-  "#ffe9c9",
-  "#fff2ab",
-  "#cdf3dc",
-  "#cfe4ff",
-  "#e7d8ff",
-];
 
 export function CleanSheetToolbar({
   editor,
@@ -96,6 +40,9 @@ export function CleanSheetToolbar({
 function Tools({
   editor: e,
   actions = [],
+  onComment,
+  onPage,
+  onWrite,
   headings = true,
   lists = true,
   quotes = true,
@@ -107,107 +54,57 @@ function Tools({
   alignment = true,
   code = true,
 }: CleanSheetToolbarProps & { editor: Editor }) {
-  const [shown, show] = useState(false),
-    [panel, set] = useState<Panel | null>(null),
-    [href, url] = useState(""),
-    [error, invalid] = useState(false);
-  const [, refresh] = useState(0);
-  const root = useRef<HTMLDivElement>(null);
-  const [below, placeBelow] = useState(false);
-  const bar = useFloating({ ...floating, placement: below ? "bottom" : "top" });
-  const pop = useFloating({
-    ...floating,
-    placement: bar.placement === "top" ? "top" : "bottom",
-    middleware: [
-      offset(({ placement }) => {
-        // If the menu flips toward the text, clear both the bar and the selection.
-        const sameSide = placement === bar.placement;
-        const rect = bar.refs.reference.current?.getBoundingClientRect();
-        return sameSide || !rect
-          ? 10
-          : Math.min(rect.height + 24, window.innerHeight / 3);
-      }),
-      flip({ padding: 8 }),
-      shift({ padding: 8, crossAxis: true }),
-    ],
-  });
-  const anchor = bar.refs.setReference;
-  useEffect(() => {
-    const dom = e.view.dom;
-    function close() {
-      show(false);
-      set(null);
-    }
-    function newSelection() {
-      set(null);
-      sync();
-    }
-    function sync() {
-      if (e.isDestroyed || !e.isEditable) return close();
-      const s = e.state.selection;
-      if (
-        s.empty ||
-        !(s instanceof TextSelection) ||
-        !e.state.doc.textBetween(s.from, s.to).trim()
-      )
-        return close();
-      if (!e.isFocused && !root.current?.contains(document.activeElement))
-        return;
-      const rect = () =>
-        e.isDestroyed
-          ? new DOMRect()
-          : posToDOMRect(e.view, e.state.selection.from, e.state.selection.to);
-      anchor({ contextElement: dom, getBoundingClientRect: rect });
-      const start = e.view.coordsAtPos(s.from),
-        end = e.view.coordsAtPos(s.to, -1);
-      placeBelow(s.head > s.anchor && end.top >= start.bottom - 1);
-      show(true);
-      refresh((n) => n + 1);
-    }
-    function outside(ev: Event) {
-      if (
-        !root.current?.contains(ev.target as Node) &&
-        !dom.contains(ev.target as Node)
-      )
-        close();
-    }
-    function keys(ev: KeyboardEvent) {
-      if (
-        !root.current?.contains(ev.target as Node) &&
-        !dom.contains(ev.target as Node)
-      )
-        return;
-      if (ev.key === "Escape") {
-        ev.preventDefault();
-        e.view.focus();
-        close();
-      }
-      if (ev.altKey && ev.key === "F10") {
-        ev.preventDefault();
-        root.current?.querySelector("button")?.focus();
-      }
-    }
-    e.on("selectionUpdate", newSelection)
-      .on("transaction", sync)
-      .on("focus", sync)
-      .on("destroy", close);
-    document.addEventListener("pointerdown", outside, true);
-    document.addEventListener("focusin", outside);
-    document.addEventListener("keydown", keys);
-    sync();
-    return () => {
-      e.off("selectionUpdate", newSelection)
-        .off("transaction", sync)
-        .off("focus", sync)
-        .off("destroy", close);
-      document.removeEventListener("pointerdown", outside, true);
-      document.removeEventListener("focusin", outside);
-      document.removeEventListener("keydown", keys);
-    };
-  }, [e, anchor]);
+  const root = useRef<HTMLDivElement | null>(null);
+  const [panel, set] = useState<Panel | null>(null);
+  const [tip, hint] = useState<{
+    x: number;
+    text: string;
+    below: boolean;
+  } | null>(null);
+  const [href, url] = useState("");
+  const [quickFormat, setQuickFormat] = useState<Quick | null>(null);
+  const timer = useRef<number>(undefined);
+  const cancel = () => window.clearTimeout(timer.current);
+  const close = () => {
+    cancel();
+    set(null);
+    hint(null);
+  };
+  const { shown, bar, attach } = useSelection(e, root, close);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   if (!shown || e.isDestroyed) return null;
   const chain = () => e.chain().focus(undefined, { scrollIntoView: false });
-  function button(
+  const rect = bar.refs.floating.current?.getBoundingClientRect();
+  const opensUp = (p: Panel | null) =>
+    window.innerHeight - bar.y - (rect?.height ?? 34) <
+    (p === "Alignment" ? 110 : 290);
+  const up = opensUp(panel);
+  const align = e.isActive({ textAlign: "center" })
+    ? "center"
+    : e.isActive({ textAlign: "right" })
+      ? "right"
+      : "left";
+  const kind = currentKind(e);
+  function showTip(el: HTMLElement, text: string, below = false) {
+    const r = el.getBoundingClientRect();
+    hint({
+      text,
+      x:
+        Math.max(46, Math.min(window.innerWidth - 46, r.left + r.width / 2)) -
+        bar.x,
+      below,
+    });
+  }
+  function open(p: Panel) {
+    cancel();
+    set(p);
+  }
+  function leave() {
+    hint(null);
+    cancel();
+    timer.current = window.setTimeout(() => set(null), 140);
+  }
+  function action(
     label: string,
     icon: ReactNode,
     run: () => void,
@@ -215,13 +112,17 @@ function Tools({
   ) {
     return (
       <button
-        key={label}
         type="button"
         aria-label={label}
-        title={label}
         aria-pressed={active}
-        onClick={() => {
+        onMouseEnter={(ev) => {
+          cancel();
           set(null);
+          showTip(ev.currentTarget, label);
+        }}
+        onMouseLeave={() => hint(null)}
+        onClick={() => {
+          close();
           run();
         }}
       >
@@ -229,52 +130,117 @@ function Tools({
       </button>
     );
   }
-  function toggle(name: Panel, icon: ReactNode) {
+  function trigger(p: Panel, icon: ReactNode, label: string) {
+    const expanded = panel === p;
+    function toggle() {
+      if (expanded) close();
+      else open(p);
+    }
+    return (
+      <div
+        data-trigger={p}
+        className="cs-trigger"
+        onMouseEnter={(ev) => {
+          if (window.matchMedia?.("(hover: none)").matches) return;
+          open(p);
+          showTip(ev.currentTarget, label, opensUp(p));
+        }}
+        onMouseLeave={leave}
+      >
+        <button
+          type="button"
+          aria-label={p}
+          aria-expanded={expanded}
+          onClick={() => {
+            if (p !== "Appearance" || !quickFormat) return toggle();
+            const c = chain();
+            if (quickFormat.color) c.setColor(quickFormat.color);
+            if (quickFormat.bg) c.setHighlight({ color: quickFormat.bg });
+            if (quickFormat.effect)
+              c.setMark("cleanEffect", { kind: quickFormat.effect });
+            c.run();
+          }}
+        >
+          {icon}
+        </button>
+        <button
+          type="button"
+          aria-label={label + " menu"}
+          aria-expanded={expanded}
+          onClick={toggle}
+          tabIndex={-1}
+          className="cs-arrow"
+        >
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            style={{
+              transform:
+                expanded && !opensUp(p) ? "rotate(0deg)" : "rotate(180deg)",
+            }}
+          >
+            <path
+              d="M6 9l6 6 6-6"
+              stroke="#888"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+    );
+  }
+  function remember(value: Quick) {
+    setQuickFormat((prev) => {
+      const next = { ...prev, ...value };
+      if (!next.color || next.color === "#2C2F2E") delete next.color;
+      if (!next.bg || next.bg === "transparent") delete next.bg;
+      if (!next.effect) delete next.effect;
+      return Object.keys(next).length ? next : null;
+    });
+  }
+  const start =
+    panel === "Format" || panel === "More"
+      ? 0
+      : (root.current?.querySelector<HTMLElement>(
+          '[data-trigger="' + panel + '"]',
+        )?.offsetLeft ?? 0) - (panel === "Alignment" ? 3 : 1);
+  const width =
+    panel === "Appearance"
+      ? Math.max(190, (rect?.width ?? 0) - start - 4)
+      : panel === "Alignment"
+        ? 150
+        : 200;
+  const left = Math.max(
+    8 - bar.x,
+    Math.min(start, window.innerWidth - width - 8 - bar.x),
+  );
+  function extra(label: string, run: () => void, icon?: ReactNode) {
     return (
       <button
+        key={label}
         type="button"
-        aria-label={name}
-        title={name}
-        aria-expanded={panel === name}
-        onClick={(ev) => {
-          pop.refs.setReference(ev.currentTarget);
-          if (name === "Link") {
-            url(e.getAttributes("link").href || "");
-            invalid(false);
-          }
-          set(panel === name ? null : name);
+        aria-label={label}
+        onClick={() => {
+          close();
+          run();
         }}
       >
         {icon}
+        {label}
       </button>
     );
   }
-  const level = e.getAttributes("heading").level;
-  const swatches = (bg: boolean) => (
-    <>
-      <small>{bg ? "Highlight" : "Text color"}</small>
-      <div className="cs-row">
-        {(bg ? washes : inks).map((c) =>
-          button(
-            (bg ? "Highlight " : "Text ") + c,
-            <span className="cs-dot" style={{ background: c }} />,
-            () =>
-              bg
-                ? chain().setHighlight({ color: c }).run()
-                : chain().setColor(c).run(),
-          ),
-        )}
-        {button(bg ? "Remove highlight" : "Default color", "×", () =>
-          bg ? chain().unsetHighlight().run() : chain().unsetColor().run(),
-        )}
-      </div>
-    </>
-  );
+  const link = cleanUrl(href);
   return createPortal(
     <div
-      ref={root}
       className="cs-root"
+      ref={attach}
       style={{
+        ...bar.floatingStyles,
         visibility:
           !bar.isPositioned || bar.middlewareData.hide?.referenceHidden
             ? "hidden"
@@ -284,156 +250,216 @@ function Tools({
         if (!(ev.target instanceof HTMLInputElement)) ev.preventDefault();
       }}
     >
-      <div
-        ref={bar.refs.setFloating}
-        style={bar.floatingStyles}
-        className="cs-box cs-bar"
-        role="toolbar"
-        aria-label="Format selection"
-      >
-        {toggle(
-          "Format",
-          <>
-            {level ? "H" + level : "Text"}
-            <ChevronDown size={13} />
-          </>,
-        )}
-        <i />
-        {button(
-          "Bold",
-          <Bold />,
-          () => chain().toggleBold().run(),
-          e.isActive("bold"),
-        )}
-        {button(
-          "Italic",
-          <Italic />,
-          () => chain().toggleItalic().run(),
-          e.isActive("italic"),
-        )}
-        {button(
-          "Underline",
-          <Underline />,
-          () => chain().toggleUnderline().run(),
-          e.isActive("underline"),
-        )}
-        {button(
-          "Strikethrough",
-          <Strikethrough />,
-          () => chain().toggleStrike().run(),
-          e.isActive("strike"),
-        )}
-        <i />
-        {(colors || effects || fonts) &&
-          toggle("Appearance", <span className="cs-a">A</span>)}
-        {alignment && toggle("Alignment", <AlignLeft />)}
-        {links && toggle("Link", <Link2 />)}
-        {toggle("More", <Ellipsis />)}
-      </div>
-      {panel && (
-        <div
-          key={panel}
-          ref={pop.refs.setFloating}
-          style={{
-            ...pop.floatingStyles,
-            visibility: pop.isPositioned ? undefined : "hidden",
+      {panel === "Link" ? (
+        <form
+          className="cs-glass cs-link"
+          onSubmit={(ev) => {
+            ev.preventDefault();
+            if (link) {
+              chain().setLink({ href: link }).run();
+              close();
+            }
           }}
-          className="cs-box cs-pop"
-          role="group"
-          aria-label={panel + " options"}
         >
-          {panel === "Format" && (
+          {icons.link}
+          <input
+            autoFocus
+            aria-label="URL"
+            value={href}
+            onChange={(ev) => url(ev.target.value)}
+            placeholder="Enter URL..."
+          />
+          <i />
+          <button aria-label="Apply link" disabled={!link}>
+            OK
+          </button>
+          {e.isActive("link") && (
+            <button
+              type="button"
+              aria-label="Remove link"
+              onClick={() => {
+                chain().unsetLink().run();
+                close();
+              }}
+            >
+              Unlink
+            </button>
+          )}
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={() => {
+              e.view.focus();
+              close();
+            }}
+          >
+            ×
+          </button>
+        </form>
+      ) : (
+        <div
+          role="toolbar"
+          aria-label="Format selection"
+          className="cs-glass cs-bar"
+          onMouseMove={(ev) => {
+            const el = ev.currentTarget,
+              r = el.getBoundingClientRect();
+            const x = (ev.clientX - r.left) / r.width,
+              y = (ev.clientY - r.top) / r.height;
+            el.style.setProperty("--glass-x", x * 100 + "%");
+            el.style.setProperty("--glass-y", y * 100 + "%");
+            el.style.setProperty("--glass-tx", (x - 0.5) * 8 + "px");
+            el.style.setProperty("--glass-ty", (y - 0.5) * 6 + "px");
+          }}
+          onMouseLeave={(ev) => {
+            for (const key of ["x", "y", "tx", "ty"])
+              ev.currentTarget.style.removeProperty("--glass-" + key);
+            hint(null);
+          }}
+        >
+          {action(onWrite ? "Writing tools" : "More", icons.write, () =>
+            onWrite ? onWrite(e) : open("More"),
+          )}
+          <i />
+          {trigger("Format", <BlockIcon kind={kind} />, "Text format")}
+          <i />
+          {action(
+            "Bold",
+            icons.bold,
+            () => chain().toggleBold().run(),
+            e.isActive("bold"),
+          )}
+          {action(
+            "Italic",
+            icons.italic,
+            () => chain().toggleItalic().run(),
+            e.isActive("italic"),
+          )}
+          {action(
+            "Underline",
+            icons.underline,
+            () => chain().toggleUnderline().run(),
+            e.isActive("underline"),
+          )}
+          {action(
+            "Strikethrough",
+            <s>S</s>,
+            () => chain().toggleStrike().run(),
+            e.isActive("strike"),
+          )}
+          {(colors || effects) && (
             <>
-              {button(
-                "Paragraph",
-                <>
-                  <Pilcrow />
-                  Paragraph
-                </>,
-                () => chain().clearNodes().run(),
+              <i />
+              {trigger(
+                "Appearance",
+                <ColorIcon quickFormat={quickFormat} />,
+                "Colors",
               )}
-              {headings && (
-                <div className="cs-row">
-                  {([1, 2, 3, 4, 5, 6] as const).map((l) =>
-                    button(
-                      "Heading " + l,
-                      "H" + l,
-                      () => chain().toggleHeading({ level: l }).run(),
-                      level === l,
-                    ),
-                  )}
-                </div>
-              )}
-              {lists && (
-                <>
-                  {button(
-                    "Bullet list",
-                    <>
-                      <List />
-                      Bullet list
-                    </>,
-                    () => chain().toggleBulletList().run(),
-                    e.isActive("bulletList"),
-                  )}
-                  {button(
-                    "Numbered list",
-                    <>
-                      <ListOrdered />
-                      Numbered list
-                    </>,
-                    () => chain().toggleOrderedList().run(),
-                    e.isActive("orderedList"),
-                  )}
-                  {button(
-                    "Task list",
-                    <>
-                      <ListTodo />
-                      Task list
-                    </>,
-                    () => chain().toggleTaskList().run(),
-                    e.isActive("taskList"),
-                  )}
-                </>
-              )}
-              {quotes &&
-                button(
-                  "Quote",
-                  <>
-                    <Quote />
-                    Quote
-                  </>,
-                  () => chain().toggleBlockquote().run(),
-                  e.isActive("blockquote"),
-                )}
-              {code &&
-                button(
-                  "Code block",
-                  <>
-                    <SquareCode />
-                    Code block
-                  </>,
-                  () => chain().toggleCodeBlock().run(),
-                  e.isActive("codeBlock"),
-                )}
             </>
           )}
-          {panel === "Appearance" && (
+          {alignment && (
             <>
+              <i />
+              {trigger("Alignment", icons[align], "Alignment")}
+            </>
+          )}
+          {links && (
+            <>
+              <i />
+              {action("Link", icons.link, () => {
+                url(e.getAttributes("link").href || "");
+                open("Link");
+              })}
+            </>
+          )}
+          {onPage && (
+            <>
+              <i />
+              {action("Create subpage", icons.page, () => onPage(e))}
+            </>
+          )}
+          {onComment && (
+            <>
+              <i />
+              {action("Comment", icons.comment, () => onComment(e))}
+            </>
+          )}
+        </div>
+      )}
+      {tip && (
+        <span
+          className="cs-tip"
+          role="tooltip"
+          style={{
+            left: tip.x,
+            ...(tip.below
+              ? { top: "calc(100% + 3px)", transform: "translateX(-50%)" }
+              : { top: -3 }),
+          }}
+        >
+          {tip.text}
+        </span>
+      )}
+      {panel && panel !== "Link" && (
+        <div
+          key={panel}
+          className={"cs-glass cs-menu cs-" + panel}
+          role="group"
+          aria-label={panel + " options"}
+          data-up={up}
+          style={{
+            left,
+            width,
+            ...(up
+              ? { bottom: "calc(100% + 3px)" }
+              : { top: "calc(100% + 3px)" }),
+          }}
+          onMouseEnter={() => {
+            cancel();
+            hint(null);
+          }}
+          onMouseLeave={leave}
+        >
+          {panel === "Format" && (
+            <Format
+              {...{ e, quotes, headings, lists, code, close, up }}
+              extra={onWrite ? extra("More", () => open("More")) : null}
+            />
+          )}
+          {panel === "Alignment" &&
+            (["left", "center", "right"] as const).map((a) => (
+              <button
+                type="button"
+                aria-label={"Align " + a}
+                key={a}
+                aria-pressed={a === align}
+                onClick={() => {
+                  chain().setTextAlign(a).run();
+                  close();
+                }}
+              >
+                <b>{icons[a]}</b>
+                {a === "center" ? "Center" : "Align " + a}
+              </button>
+            ))}
+          {panel === "Appearance" && (
+            <Colors {...{ editor: e, colors, effects, remember }} />
+          )}
+          {panel === "More" && (
+            <>
+              {extra("Clear formatting", () => chain().unsetAllMarks().run())}
+              {code &&
+                extra("Code block", () => chain().toggleCodeBlock().run())}
               {fonts && (
                 <>
-                  <small>Typeface</small>
                   <div className="cs-row">
                     {["Serif", "Sans-serif", "Monospace"].map((f) =>
-                      button(
-                        f,
-                        <span style={{ fontFamily: f }}>{f}</span>,
-                        () => chain().setFontFamily(f).run(),
-                      ),
+                      extra(f, () => chain().setFontFamily(f).run()),
                     )}
                   </div>
                   <div className="cs-row">
                     {[14, 16, 18, 22, 28, 36].map((n) =>
-                      button(n + " px", n, () =>
+                      extra(n + "", () =>
                         chain()
                           .setFontSize(n + "px")
                           .run(),
@@ -442,123 +468,16 @@ function Tools({
                   </div>
                 </>
               )}
-              {colors && (
-                <>
-                  {swatches(false)}
-                  {swatches(true)}
-                </>
-              )}
-              {effects && (
-                <>
-                  <small>Effects</small>
-                  <div className="cs-row">
-                    {["pulse", "rainbow", "shake"].map((kind) =>
-                      button(
-                        kind,
-                        kind,
-                        () => chain().toggleMark("cleanEffect", { kind }).run(),
-                        e.isActive("cleanEffect", { kind }),
-                      ),
-                    )}
-                  </div>
-                </>
-              )}
-            </>
-          )}
-          {panel === "Alignment" && (
-            <div className="cs-row">
-              {Object.entries({
-                left: AlignLeft,
-                center: AlignCenter,
-                right: AlignRight,
-                justify: AlignJustify,
-              }).map(([a, Icon]) =>
-                button(
-                  "Align " + a,
-                  <Icon />,
-                  () => chain().setTextAlign(a).run(),
-                  e.isActive({ textAlign: a }),
-                ),
-              )}
-            </div>
-          )}
-          {panel === "Link" && (
-            <form
-              onSubmit={(ev) => {
-                ev.preventDefault();
-                try {
-                  const u = new URL(href.trim());
-                  if (!["http:", "https:", "mailto:"].includes(u.protocol))
-                    throw Error();
-                  chain().setLink({ href: u.href }).run();
-                  set(null);
-                } catch {
-                  invalid(true);
-                }
-              }}
-            >
-              <div className="cs-row">
-                <input
-                  autoFocus
-                  aria-label="URL"
-                  value={href}
-                  onChange={(ev) => url(ev.target.value)}
-                  placeholder="https://example.com"
-                />
-                <button aria-label="Apply link">
-                  <Check />
-                </button>
-                {button("Remove link", <Unlink />, () =>
-                  chain().unsetLink().run(),
-                )}
-              </div>
-              {error && (
-                <small role="alert">Use https://, http:// or mailto:</small>
-              )}
-            </form>
-          )}
-          {panel === "More" && (
-            <>
-              {code &&
-                button(
-                  "Inline code",
-                  <>
-                    <Code />
-                    Inline code
-                  </>,
-                  () => chain().toggleCode().run(),
-                  e.isActive("code"),
-                )}
-              {button(
-                "Clear formatting",
-                <>
-                  <RemoveFormatting />
-                  Clear formatting
-                </>,
-                () => chain().unsetAllMarks().run(),
-              )}
               {emojis && (
-                <>
-                  <small>Append emoji</small>
-                  <div className="cs-row">
-                    {["✨", "❤️", "👍", "✅", "💡", "🎉"].map((x) =>
-                      button(x, x, () =>
-                        chain().insertContentAt(e.state.selection.to, x).run(),
-                      ),
-                    )}
-                  </div>
-                </>
+                <div className="cs-row">
+                  {["✨", "❤️", "👍", "✅", "💡", "🎉"].map((x) =>
+                    extra(x, () =>
+                      chain().insertContentAt(e.state.selection.to, x).run(),
+                    ),
+                  )}
+                </div>
               )}
-              {actions.map((a) =>
-                button(
-                  a.label,
-                  <>
-                    {a.icon ?? <Type />}
-                    {a.label}
-                  </>,
-                  () => a.run(e),
-                ),
-              )}
+              {actions.map((a) => extra(a.label, () => a.run(e), a.icon))}
             </>
           )}
         </div>
@@ -566,4 +485,16 @@ function Tools({
     </div>,
     document.body,
   );
+}
+function cleanUrl(input: string) {
+  const raw = input.trim();
+  if (!raw || /\s/.test(raw)) return;
+  try {
+    const u = new URL(/^[a-z][\w+.-]*:/i.test(raw) ? raw : "https://" + raw);
+    if (u.protocol === "mailto:" && u.pathname.includes("@")) return u.href;
+    if (["http:", "https:"].includes(u.protocol) && u.hostname.includes("."))
+      return u.href;
+  } catch {
+    return;
+  }
 }

@@ -1,6 +1,6 @@
 {
   "name": "cleansheet-toolbar",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "license": "MIT",
   "author": "Vedad Taranin",
@@ -36,6 +36,7 @@
     "@tiptap/extension-list": "^3.35.3",
     "@tiptap/extension-text-align": "^3.35.3",
     "@tiptap/extension-text-style": "^3.35.3",
+    "katex": "^0.19.1",
     "lucide-react": "^1.94.0"
   },
   "devDependencies": {

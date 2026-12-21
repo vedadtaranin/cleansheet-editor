@@ -4,14 +4,14 @@ Select a sentence, change its style, then turn the paragraph into a quote. The t
 
 **[Try the editable demo](https://cleansheet-toolbar.vercel.app/)** · [Installation](#installation) · [MIT](LICENSE)
 
-A standalone React component adapted from the CleanSheet editor for Tiptap 3. The demo starts with a selected heading. Use **H1** to change the block type, **A** to change its appearance or **Reset** to start over. Edits stay in the current page and disappear on reload.
+A standalone React component adapted from the CleanSheet editor for Tiptap 3. The demo starts with a selected heading. Hover over **H₁** to open the block menu or the multicolored **A** to change the selection. Use **Reset** to start over. Edits stay in the current page and disappear on reload.
 
 ## Installation
 
 In an existing React 18 or 19 project, install matching Tiptap 3 packages and the compiled release from GitHub.
 
 ```sh
-npm install @tiptap/core@3 @tiptap/pm@3 @tiptap/react@3 @tiptap/starter-kit@3 https://github.com/vedadtaranin/cleansheet-toolbar/releases/download/v0.1.0/cleansheet-toolbar-0.1.0.tgz
+npm install katex@0.19 @tiptap/core@3 @tiptap/pm@3 @tiptap/react@3 @tiptap/starter-kit@3 https://github.com/vedadtaranin/cleansheet-toolbar/releases/download/v0.2.0/cleansheet-toolbar-0.2.0.tgz
 ```
 
 ```tsx
@@ -20,6 +20,7 @@ npm install @tiptap/core@3 @tiptap/pm@3 @tiptap/react@3 @tiptap/starter-kit@3 ht
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { CleanSheetToolbar, cleanSheetExtensions } from 'cleansheet-toolbar'
+import 'katex/dist/katex.min.css'
 import 'cleansheet-toolbar/style.css'
 
 export default function Notes() {
@@ -47,12 +48,12 @@ The toolbar styles are scoped. Your editor controls the document typography, lis
 
 | Menu | Options |
 | --- | --- |
-| Text or current heading | Paragraph, H1 through H6, bullets, numbered lists, checklists, blockquotes and code blocks |
+| Text or current heading | Text, H1 through H7, bullets, numbered lists, checklists, quotes, inline code, copy fields and formulas |
 | Inline | Bold, italic, underline and strikethrough |
-| Appearance | Typeface, size, text color, highlight, pulse, rainbow and shake |
-| Alignment | Left, center, right and justify |
+| Appearance | Text color, highlight, pulse, rainbow and shake. Click the A to reuse your last combination. |
+| Alignment | Left, center and right |
 | Link | Apply or remove an HTTP, HTTPS or mailto link |
-| More | Inline code, clear marks, append an emoji and custom actions |
+| More | The sparkle button opens typeface, size, block code, clear formatting, emoji and custom actions |
 
 Select text and press **Alt + F10** to focus the toolbar. Press **Escape** to dismiss it. The toolbar renders into the document body and uses Floating UI to reposition on scroll and resize. Animation respects reduced motion.
 
@@ -76,6 +77,14 @@ Hide optional controls with boolean props. All default to true. These props chan
 
 Available switches are `headings`, `lists`, `quotes`, `colors`, `effects`, `links`, `emojis`, `fonts`, `alignment` and `code`. Actions appear under **More**. Use them to connect your own comment or writing tools. The component includes no backend, AI service or storage.
 
+## CleanSheet behavior
+
+Hover to explore a menu. The rows reverse when it opens above the toolbar, keeping the everyday choices closest to your pointer. With a mouse, drag over multiple lines in either direction to move the toolbar to the end of the drag. The text menu exposes levels 3–7 through **More levels**. Level 7 uses a paragraph with an accessible heading role.
+
+**Formula field** turns the selection into an inline KaTeX expression. Click the result to edit its source or insert a symbol. Hold a **Copy field** for 700 ms to copy its contents in browsers with clipboard access.
+
+Supply optional `onPage`, `onComment` or `onWrite` callbacks receiving the active editor to connect the original action icons to your app. With `onWrite`, **More** moves into the text menu. The demo keeps comments and subpages as temporary notes, linked to the selected wording. The sparkle menu runs locally and makes no AI calls.
+
 ## Development
 
 Use Node.js 24 and npm. Run `npm ci`, then `npm run dev` for the demo. Run `npm test` for selection and formatting tests, `npm run build` for the typed library and demo, and `npm pack` for a local tarball.
@@ -84,4 +93,4 @@ Use Node.js 24 and npm. Run `npm ci`, then `npm run dev` for the demo. Run `npm 
 
 Built by [Vedad Taranin](https://github.com/vedadtaranin), founder of [FamilyStories](https://familystories.love/), a private app for recording family memories in your relatives’ own voices.
 
-Released under the [MIT license](LICENSE). The demo uses [Inter](public/Inter-LICENSE.txt), [Source Serif 4](public/SourceSerif-LICENSE.txt) and [Lucide](public/Lucide-LICENSE.txt) under their respective licenses.
+Released under the [MIT license](LICENSE). The demo uses [Inter](public/Inter-LICENSE.txt), [Source Serif 4](public/SourceSerif-LICENSE.txt) [Lucide](public/Lucide-LICENSE.txt) and [KaTeX](public/KaTeX-LICENSE.txt) under their respective licenses.

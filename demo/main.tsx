@@ -1,3 +1,5 @@
+import { useNotes } from "./Notes";
+import "katex/dist/katex.min.css";
 import { createRoot } from "react-dom/client";
 import { useEditor, EditorContent, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -24,6 +26,7 @@ const content =
   "</h1><p>We left the cabin before sunrise. By the time we reached the ridge, the valley had disappeared under a blanket of clouds.</p><blockquote><p>For a few minutes, the only sound was the bell of a cow we couldn’t see.</p></blockquote><p>On the way back, we stopped for coffee and wrote down three things to remember for next time.</p><ul><li>Pack a second pair of socks.</li><li>Bring the old film camera.</li><li>Leave room in the flask for milk.</li></ul>";
 const range = { from: 1, to: title.length + 1 };
 function Demo() {
+  const notes = useNotes();
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ link: { openOnClick: false } }),
@@ -90,6 +93,7 @@ function Demo() {
               aria-label="Reset example"
               onClick={() => {
                 if (editor) {
+                  notes.reset();
                   editor
                     .chain()
                     .setContent(content)
@@ -107,7 +111,8 @@ function Demo() {
         <article>
           <Landscape />
           <EditorContent editor={editor} />
-          <CleanSheetToolbar editor={editor} />
+          <CleanSheetToolbar editor={editor} {...notes.buttons} />
+          {notes.notes}
         </article>
         <footer>
           <span>

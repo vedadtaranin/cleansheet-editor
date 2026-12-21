@@ -58,7 +58,7 @@ describe("selection formatting", () => {
     ["Task list", "taskList"],
     ["Numbered list", "orderedList"],
     ["Heading 2", "heading"],
-    ["Code block", "codeBlock"],
+    ["Code field", "code"],
   ])("applies %s", (item, type) => {
     click("Format");
     click(item);
@@ -82,10 +82,72 @@ describe("selection formatting", () => {
   });
   it("applies color and highlight independently", () => {
     click("Appearance");
-    click("Text #2958c5");
-    click("Appearance");
-    click("Highlight #fff2ab");
-    expect(e.getAttributes("textStyle").color).toBe("#2958c5");
+    click("Text #6f84fc");
+    click("Highlight #FFF0B3");
+    expect(e.getAttributes("textStyle").color).toBe("#6f84fc");
     expect(e.isActive("highlight")).toBe(true);
   });
+});
+describe("CleanSheet menus", () => {
+  it("opens on hover and keeps the submenu alive when crossing the gap", () => {
+    vi.useFakeTimers();
+    try {
+      fireEvent.mouseEnter(screen.getByLabelText("Format"));
+      fireEvent.mouseEnter(screen.getByLabelText("More levels"));
+      fireEvent.mouseLeave(screen.getByLabelText("More levels"));
+      act(() => vi.advanceTimersByTime(100));
+      fireEvent.mouseEnter(screen.getByLabelText("More headings"));
+      act(() => vi.advanceTimersByTime(260));
+      click("Heading 7");
+      expect(e.isActive("headingSeven")).toBe(true);
+      expect(e.getHTML()).toContain('aria-level="7"');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("reuses the last palette on a different word", () => {
+    click("Appearance");
+    click("Text #6f84fc");
+    click("Highlight #FFF0B3");
+    act(() => {
+      e.commands.setTextSelection({ from: 7, to: 11 });
+    });
+    click("Appearance");
+    expect(e.isActive("highlight")).toBe(true);
+    expect(e.getAttributes("textStyle").color).toBe("#6f84fc");
+  });
+  it("converts only the selected text into a formula", () => {
+    click("Format");
+    click("Formula field");
+    expect(e.state.doc.firstChild?.firstChild?.attrs.formula).toBe("First");
+    expect(e.getText()).toContain("line");
+  });
+  it("can still insert block code from More", () => {
+    click("More");
+    click("Code block");
+    expect(e.isActive("codeBlock")).toBe(true);
+  });
+  it("normalizes links without a protocol", () => {
+    click("Link");
+    fireEvent.change(screen.getByLabelText("URL"), {
+      target: { value: "example.com" },
+    });
+    click("Apply link");
+    expect(e.getAttributes("link").href).toBe("https://example.com/");
+  });
+  it("allows switching and clearing animated effects", () => {
+    click("Appearance");
+    click("Pulse");
+    expect(e.getAttributes("cleanEffect").kind).toBe("pulse");
+    click("Rainbow");
+    expect(e.getAttributes("cleanEffect").kind).toBe("rainbow");
+    click("No effect");
+    expect(e.isActive("cleanEffect")).toBe(false);
+  });
+});
+it("registers the toolbar with Floating UI and completes first placement", async () => {
+  const toolbar = screen.getByRole("toolbar", { hidden: true });
+  await vi.waitFor(() =>
+    expect(toolbar.parentElement?.style.transform).toMatch(/translate\(/),
+  );
 });

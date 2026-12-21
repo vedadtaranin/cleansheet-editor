@@ -1,4 +1,6 @@
-import { Mark, mergeAttributes } from "@tiptap/core";
+import { CopyField } from "./copy.js";
+import { FormelFeldNode } from "./Formula.js";
+import { Node, Mark, mergeAttributes } from "@tiptap/core";
 import {
   TextStyle,
   Color,
@@ -35,8 +37,30 @@ export const cleanSheetExtensions = [
   FontFamily,
   FontSize,
   Highlight.configure({ multicolor: true }),
-  TextAlign.configure({ types: ["heading", "paragraph"] }),
+  TextAlign.configure({ types: ["heading", "paragraph", "headingSeven"] }),
   TaskList,
   TaskItem.configure({ nested: true }),
   Effect,
+  CopyField,
+  FormelFeldNode,
+  seventh(),
 ];
+
+function seventh() {
+  return Node.create({
+    name: "headingSeven",
+    group: "block",
+    content: "inline*",
+    defining: true,
+    parseHTML() {
+      return [{ tag: 'p[data-cs-level="7"]', priority: 70 }];
+    },
+    renderHTML() {
+      return [
+        "p",
+        { "data-cs-level": "7", role: "heading", "aria-level": "7" },
+        0,
+      ];
+    },
+  });
+}

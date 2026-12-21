@@ -6,6 +6,12 @@ Select a sentence, change its style, then turn the paragraph into a quote. The t
 
 A standalone React component adapted from the CleanSheet editor for Tiptap 3. The demo starts with a selected heading. Hover over **H₁** to open the block menu or the multicolored **A** to change the selection. Use **Reset** to start over. Edits stay in the current page and disappear on reload.
 
+## CleanSheet UI preview
+
+The [interactive journal](https://cleansheet-toolbar.vercel.app/) combines the toolbar with a live [table of contents](demo/Contents.tsx), a [cover editor](demo/Cover.tsx) and an [emoji and icon picker](demo/IconPicker.tsx). Edit any heading to update the outline. Select **Change cover** to try a print, a gradient or a local photo. Use the four-way arrow to pan and zoom. Click the mountain emoji to change the page icon.
+
+These companion components live in the demo source. The published v0.2.1 package still exports the toolbar and editor extensions. Uploaded photos use temporary browser URLs and are never sent to a server.
+
 ## Installation
 
 In an existing React 18 or 19 project, install matching Tiptap 3 packages and the compiled release from GitHub.
@@ -93,4 +99,10 @@ Use Node.js 24 and npm. Run `npm ci`, then `npm run dev` for the demo. Run `npm 
 
 Built by [Vedad Taranin](https://github.com/vedadtaranin), founder of [FamilyStories](https://familystories.love/), a private app for recording family memories in your relatives’ own voices.
 
-Released under the [MIT license](LICENSE). The demo uses [Inter](public/Inter-LICENSE.txt), [Source Serif 4](public/SourceSerif-LICENSE.txt) [Lucide](public/Lucide-LICENSE.txt) and [KaTeX](public/KaTeX-LICENSE.txt) under their respective licenses.
+Released under the [MIT license](LICENSE). The demo uses [Inter](public/Inter-LICENSE.txt), [Source Serif 4](public/SourceSerif-LICENSE.txt), [Emoji Mart data](public/EmojiMart-LICENSE.txt), [Lucide](public/Lucide-LICENSE.txt) and [KaTeX](public/KaTeX-LICENSE.txt) under their respective licenses.
+
+The gallery includes eight [Open Access](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access) artworks from The Metropolitan Museum of Art, shared under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+- Katsushika Hokusai · [Tama River](https://www.metmuseum.org/art/collection/search/56392), [Sunset at Ryōgoku](https://www.metmuseum.org/art/collection/search/37319), [Mannen Bridge](https://www.metmuseum.org/art/collection/search/55289)
+- Utagawa Hiroshige · [Lake Biwa](https://www.metmuseum.org/art/collection/search/36528)
+- William Morris · [Jasmine](https://www.metmuseum.org/art/collection/search/383485), [Fruit](https://www.metmuseum.org/art/collection/search/365338), [Marigold](https://www.metmuseum.org/art/collection/search/384018), [Wild Tulip](https://www.metmuseum.org/art/collection/search/375808)

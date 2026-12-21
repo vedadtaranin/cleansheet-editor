@@ -19,7 +19,15 @@ import {
 const middleware = [
   offset(5),
   flip({ padding: 8 }),
-  shift({ padding: 8 }),
+  shift(({ elements }) => {
+    const reference = elements.reference;
+    const context =
+      "contextElement" in reference ? reference.contextElement : null;
+    const bounds = context?.closest("[data-cs-toolbar-bounds]");
+    if (!bounds || bounds.clientWidth < elements.floating.offsetWidth + 16)
+      return { padding: 8 };
+    return { padding: 8, boundary: bounds };
+  }),
   hide(),
 ];
 type Gesture = { x: number; y: number; detail: number; started: number };
